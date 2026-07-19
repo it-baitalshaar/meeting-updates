@@ -31,6 +31,8 @@ export interface Topic {
   statusLabel: string;
   icon: string;
   summary: string;
+  /** What was decided for this issue (editable). */
+  decision: string;
   sortOrder: number;
   /** Appwrite document $id — needed for updates/moves */
   docId?: string;

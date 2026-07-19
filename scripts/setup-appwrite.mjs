@@ -173,6 +173,7 @@ async function main() {
   await ensureStringAttr(topicsId, "statusLabel", 64);
   await ensureStringAttr(topicsId, "icon", 16);
   await ensureStringAttr(topicsId, "summary", 2000);
+  await ensureStringAttr(topicsId, "decision", 5000, false);
   await ensureIntegerAttr(topicsId, "sortOrder");
   await ensureIndex(topicsId, "idx_topicId", IndexType.Unique, ["topicId"]);
   await ensureIndex(topicsId, "idx_org", IndexType.Key, ["orgId"]);

@@ -66,6 +66,7 @@ export function localCreateTopic(input: {
     title: input.title.trim(),
     short: (input.short || input.title).trim(),
     summary: (input.summary || input.short || input.title).trim(),
+    decision: "",
     icon: input.icon || "📝",
     status,
     statusLabel: STATUS_LABELS[status],
@@ -73,6 +74,25 @@ export function localCreateTopic(input: {
   };
   topics.push(topic);
   return topic;
+}
+
+export function localUpdateTopic(
+  topicId: TopicId,
+  input: { decision?: string; status?: TopicStatus }
+): Topic {
+  let updated: Topic | null = null;
+  topics = topics.map((t) => {
+    if (t.id !== topicId) return t;
+    updated = {
+      ...t,
+      decision: input.decision !== undefined ? input.decision : t.decision,
+      status: input.status || t.status,
+      statusLabel: input.status ? STATUS_LABELS[input.status] : t.statusLabel,
+    };
+    return updated;
+  });
+  if (!updated) throw new Error("Issue not found");
+  return updated;
 }
 
 export function localMoveTopic(topicId: TopicId, orgId: OrgId): Topic {

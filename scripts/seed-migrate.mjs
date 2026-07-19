@@ -42,13 +42,13 @@ const SEED_ORGS = [
 ];
 
 const SEED_TOPICS = [
-  { id: "etisalat", orgId: "al-saqiya", title: "Etisalat Migration", short: "Cloud Talk plan · email license gap", status: "review", statusLabel: "Under Review", icon: "📡", sortOrder: 1, summary: "New Etisalat Cloud Talk plan at AED 1,475/month (excl. VAT)." },
-  { id: "router", orgId: "al-saqiya", title: "Router / Network", short: "In-house upgrade decision", status: "done", statusLabel: "Decision Made", icon: "🔀", sortOrder: 2, summary: "Linksys Velop WRT Pro 7 or Ruijie EG105G-P-V3 — in-house." },
-  { id: "erp", orgId: "al-saqiya", title: "ERP — Odoo vs ERPNext vs Ours", short: "Quotes + build progress", status: "progress", statusLabel: "In Progress", icon: "📦", sortOrder: 3, summary: "Building Our ERP with Cursor; vendor quotes on file." },
-  { id: "server", orgId: "al-saqiya", title: "Server Procurement", short: "Quotes on file — decide after router", status: "hold", statusLabel: "On Hold", icon: "🖥️", sortOrder: 4, summary: "Abu Alsudais / Unity quotes retained." },
-  { id: "firewall", orgId: "al-saqiya", title: "Sharafudheen — Firewall / Downloads", short: "WhatsApp & email file blocks", status: "blocked", statusLabel: "Still Open", icon: "🛡️", sortOrder: 5, summary: "Firewall blocks WhatsApp/email downloads." },
-  { id: "device-upgrades-essa-aamir", orgId: "bait-al-shaar", title: "Device upgrades — Essa & Aamir", short: "Hardware refresh for Essa and Aamir", status: "progress", statusLabel: "In Progress", icon: "💻", sortOrder: 1, summary: "Plan and execute device upgrades for Essa and Aamir." },
-  { id: "laptop-handover-usman", orgId: "bait-al-shaar", title: "Aamir's laptop → Usman", short: "Handover to new engineer Usman", status: "review", statusLabel: "Under Review", icon: "🔄", sortOrder: 2, summary: "Aamir's laptop handed over to Usman — backup/wipe and asset update." },
+  { id: "etisalat", orgId: "al-saqiya", title: "Etisalat Migration", short: "Cloud Talk plan · email license gap", status: "review", statusLabel: "Under Review", icon: "📡", sortOrder: 1, summary: "New Etisalat Cloud Talk plan at AED 1,475/month (excl. VAT).", decision: "" },
+  { id: "router", orgId: "al-saqiya", title: "Router / Network", short: "In-house upgrade decision", status: "done", statusLabel: "Decision Made", icon: "🔀", sortOrder: 2, summary: "Linksys Velop WRT Pro 7 or Ruijie EG105G-P-V3 — in-house.", decision: "Proceed with Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house, not via vendor install." },
+  { id: "erp", orgId: "al-saqiya", title: "ERP — Odoo vs ERPNext vs Ours", short: "Quotes + build progress", status: "progress", statusLabel: "In Progress", icon: "📦", sortOrder: 3, summary: "Building Our ERP with Cursor; vendor quotes on file.", decision: "" },
+  { id: "server", orgId: "al-saqiya", title: "Server Procurement", short: "Quotes on file — decide after router", status: "hold", statusLabel: "On Hold", icon: "🖥️", sortOrder: 4, summary: "Abu Alsudais / Unity quotes retained.", decision: "Deferred — decide after router upgrade is complete." },
+  { id: "firewall", orgId: "al-saqiya", title: "Sharafudheen — Firewall / Downloads", short: "WhatsApp & email file blocks", status: "blocked", statusLabel: "Still Open", icon: "🛡️", sortOrder: 5, summary: "Firewall blocks WhatsApp/email downloads.", decision: "" },
+  { id: "device-upgrades-essa-aamir", orgId: "bait-al-shaar", title: "Device upgrades — Essa & Aamir", short: "Hardware refresh for Essa and Aamir", status: "progress", statusLabel: "In Progress", icon: "💻", sortOrder: 1, summary: "Plan and execute device upgrades for Essa and Aamir.", decision: "" },
+  { id: "laptop-handover-usman", orgId: "bait-al-shaar", title: "Aamir's laptop → Usman", short: "Handover to new engineer Usman", status: "review", statusLabel: "Under Review", icon: "🔄", sortOrder: 2, summary: "Aamir's laptop handed over to Usman — backup/wipe and asset update.", decision: "" },
 ];
 
 const SEED_UPDATES = [
@@ -92,6 +92,17 @@ async function main() {
   const topicsNow = await db.listDocuments(databaseId, topicsId, [Query.limit(200)]);
   const haveTopic = new Set(topicsNow.documents.map((d) => d.topicId));
 
+  let decisionBackfill = 0;
+  for (const doc of topicsNow.documents) {
+    const seed = SEED_TOPICS.find((t) => t.id === doc.topicId);
+    if (!seed?.decision) continue;
+    if (doc.decision) continue;
+    await db.updateDocument(databaseId, topicsId, doc.$id, { decision: seed.decision });
+    decisionBackfill++;
+    console.log("+ decision", doc.topicId);
+  }
+  console.log("decision backfill=", decisionBackfill);
+
   for (const t of SEED_TOPICS) {
     if (haveTopic.has(t.id)) {
       console.log("· topic exists", t.id);
@@ -99,7 +110,9 @@ async function main() {
     }
     await db.createDocument(databaseId, topicsId, ID.unique(), {
       topicId: t.id, orgId: t.orgId, title: t.title, short: t.short,
-      status: t.status, statusLabel: t.statusLabel, icon: t.icon, summary: t.summary, sortOrder: t.sortOrder,
+      status: t.status, statusLabel: t.statusLabel, icon: t.icon, summary: t.summary,
+      decision: t.decision || "",
+      sortOrder: t.sortOrder,
     }, perms);
     console.log("+ topic", t.id);
   }

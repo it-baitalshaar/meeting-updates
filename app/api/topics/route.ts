@@ -6,6 +6,7 @@ import {
   listTopics,
   listUpdates,
   moveTopic,
+  updateTopicFields,
 } from "@/lib/appwrite";
 import {
   localCreateTopic,
@@ -14,6 +15,7 @@ import {
   localListTopics,
   localListUpdates,
   localMoveTopic,
+  localUpdateTopic,
 } from "@/lib/local-store";
 import { MEETING_META } from "@/lib/seed-data";
 import type { OrgId, TopicStatus } from "@/lib/types";
@@ -88,30 +90,58 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** Move an issue to another organization. Body: { topicId, orgId } */
+/**
+ * PATCH:
+ * - Move: { topicId, orgId }
+ * - Edit decision/status: { topicId, decision?, status? } (no orgId, or action: "update")
+ */
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
     const topicId = String(body.topicId || "").trim();
-    const orgId = String(body.orgId || "").trim() as OrgId;
     const pin = process.env.MEETING_APP_PIN;
 
     if (pin && body.pin !== pin) {
       return NextResponse.json({ error: "Invalid PIN" }, { status: 401 });
     }
-    if (!topicId || !orgId) {
-      return NextResponse.json({ error: "topicId and orgId are required" }, { status: 400 });
+    if (!topicId) {
+      return NextResponse.json({ error: "topicId is required" }, { status: 400 });
+    }
+
+    const isUpdate =
+      body.action === "update" ||
+      body.decision !== undefined ||
+      (body.status && !body.orgId);
+
+    if (isUpdate) {
+      const decision = body.decision !== undefined ? String(body.decision) : undefined;
+      const status = body.status ? (body.status as TopicStatus) : undefined;
+
+      if (!isAppwriteConfigured()) {
+        const topic = localUpdateTopic(topicId, { decision, status });
+        return NextResponse.json({ source: "local", topic, action: "update" });
+      }
+      const topic = await updateTopicFields(topicId, { decision, status });
+      return NextResponse.json({ source: "appwrite", topic, action: "update" });
+    }
+
+    const orgId = String(body.orgId || "").trim() as OrgId;
+    if (!orgId) {
+      return NextResponse.json(
+        { error: "Provide orgId to move, or decision/status to update." },
+        { status: 400 }
+      );
     }
 
     if (!isAppwriteConfigured()) {
       const topic = localMoveTopic(topicId, orgId);
-      return NextResponse.json({ source: "local", topic });
+      return NextResponse.json({ source: "local", topic, action: "move" });
     }
 
     const topic = await moveTopic(topicId, orgId);
-    return NextResponse.json({ source: "appwrite", topic });
+    return NextResponse.json({ source: "appwrite", topic, action: "move" });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to move issue";
+    const message = error instanceof Error ? error.message : "Failed to update issue";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -38,6 +38,7 @@ export function MeetingApp() {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [issueOpen, setIssueOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [decisionOpen, setDecisionOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
 
   const [updateForm, setUpdateForm] = useState({
@@ -63,6 +64,12 @@ export function MeetingApp() {
     topicId: "" as TopicId,
     orgId: "" as OrgId,
     pin: "",
+  });
+
+  const [decisionForm, setDecisionForm] = useState({
+    topicId: "" as TopicId,
+    decision: "",
+    status: "progress" as TopicStatus,
   });
 
   const showToast = (msg: string) => {
@@ -235,6 +242,41 @@ export function MeetingApp() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function submitDecision(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/topics", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update",
+          topicId: decisionForm.topicId,
+          decision: decisionForm.decision,
+          status: decisionForm.status,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Save failed");
+      setDecisionOpen(false);
+      showToast("Decision saved");
+      await load();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function openDecisionEditor(topic: Topic) {
+    setDecisionForm({
+      topicId: topic.id,
+      decision: topic.decision || "",
+      status: topic.status,
+    });
+    setDecisionOpen(true);
   }
 
   const title =
@@ -452,6 +494,13 @@ export function MeetingApp() {
             <div className="panel actions-inline">
               <button
                 type="button"
+                className="btn btn-primary"
+                onClick={() => openDecisionEditor(activeIssue)}
+              >
+                Edit decision
+              </button>
+              <button
+                type="button"
                 className="btn"
                 onClick={() => {
                   setMoveForm({
@@ -465,6 +514,19 @@ export function MeetingApp() {
                 Move to another organization…
               </button>
             </div>
+
+            <div className="panel decision-panel">
+              <div className="topic-card-head">
+                <h3>Decision</h3>
+                <Badge status={activeIssue.status} label={activeIssue.statusLabel} />
+              </div>
+              {activeIssue.decision?.trim() ? (
+                <p style={{ color: "var(--ink)", whiteSpace: "pre-wrap" }}>{activeIssue.decision}</p>
+              ) : (
+                <p>No decision recorded yet. Click <strong style={{ color: "var(--ink)" }}>Edit decision</strong> to add one.</p>
+              )}
+            </div>
+
             <TopicDetails
               topicId={activeIssue.id}
               topic={activeIssue}
@@ -589,6 +651,49 @@ export function MeetingApp() {
                   {saving ? "Moving…" : "Move issue"}
                 </button>
                 <button className="btn btn-ghost" type="button" onClick={() => setMoveOpen(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {decisionOpen && (
+        <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setDecisionOpen(false)}>
+          <div className="modal">
+            <div className="modal-head">
+              <h3>Edit decision</h3>
+              <button className="btn btn-ghost" type="button" onClick={() => setDecisionOpen(false)}>Close</button>
+            </div>
+            <form className="form-grid" onSubmit={submitDecision}>
+              <label className="field full">
+                Decision / outcome
+                <textarea
+                  value={decisionForm.decision}
+                  onChange={(e) => setDecisionForm({ ...decisionForm, decision: e.target.value })}
+                  placeholder="What was decided? Who owns next steps?"
+                  rows={6}
+                />
+              </label>
+              <label className="field full">
+                Status
+                <select
+                  value={decisionForm.status}
+                  onChange={(e) =>
+                    setDecisionForm({ ...decisionForm, status: e.target.value as TopicStatus })
+                  }
+                >
+                  {(Object.keys(STATUS_LABELS) as TopicStatus[]).map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="actions">
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  {saving ? "Saving…" : "Save decision"}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => setDecisionOpen(false)}>
+                  Cancel
+                </button>
               </div>
             </form>
           </div>

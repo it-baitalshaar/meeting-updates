@@ -36,6 +36,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 1,
     summary:
       "New Etisalat Cloud Talk plan at AED 1,475/month (excl. VAT): 400 Mbps fiber, 4 landlines, 4 Microsoft licenses, Cloud Talk, 2 free devices. Gap: 13 mailboxes in use — only 4 covered.",
+    decision: "",
   },
   {
     id: "router",
@@ -48,6 +49,8 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 2,
     summary:
       "Vendor quotes compared. Final path: Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house (aged router replacement).",
+    decision:
+      "Proceed with Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house, not via vendor install.",
   },
   {
     id: "erp",
@@ -60,6 +63,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 3,
     summary:
       "145+ requirements across trading, logistics, real estate & construction. Vendor quotes on file; building Our ERP with Cursor AI and tracking coverage vs Odoo CE & ERPNext.",
+    decision: "",
   },
   {
     id: "server",
@@ -72,6 +76,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 4,
     summary:
       "Two server quotes retained (Abu Alsudais / Unity). Decision deferred until router upgrade is settled.",
+    decision: "Deferred — decide after router upgrade is complete.",
   },
   {
     id: "firewall",
@@ -84,6 +89,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 5,
     summary:
       "Firewall blocks WhatsApp/email downloads on Sharaf PC and Saqiya 20. Browser email works; WhatsApp still fails even in browser. PDF compressor deployed as interim help.",
+    decision: "",
   },
   {
     id: "device-upgrades-essa-aamir",
@@ -96,6 +102,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 1,
     summary:
       "Plan and execute device upgrades for Essa and Aamir. Track models, procurement, imaging, and handover dates under Bait Al Shaar IT.",
+    decision: "",
   },
   {
     id: "laptop-handover-usman",
@@ -108,6 +115,7 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 2,
     summary:
       "Aamir’s laptop is being handed over to the new engineer Usman. Confirm wipe/backup, accounts, VPN access, and asset register update.",
+    decision: "",
   },
 ];
 

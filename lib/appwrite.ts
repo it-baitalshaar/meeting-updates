@@ -72,6 +72,7 @@ function mapTopic(doc: Record<string, unknown>): Topic {
     statusLabel: String(doc.statusLabel || STATUS_LABELS[(doc.status as TopicStatus) || "hold"]),
     icon: String(doc.icon || "•"),
     summary: String(doc.summary || ""),
+    decision: String(doc.decision || ""),
     sortOrder: Number(doc.sortOrder || 0),
     docId: String(doc.$id || ""),
   };
@@ -209,12 +210,38 @@ export async function createTopic(input: {
       statusLabel: STATUS_LABELS[status],
       icon: input.icon || "📝",
       summary: (input.summary || input.short || input.title).trim().slice(0, 2000),
+      decision: "",
       sortOrder: nextSort,
     },
     perms()
   );
 
   return mapTopic(doc as unknown as Record<string, unknown>);
+}
+
+export async function updateTopicFields(
+  topicId: TopicId,
+  input: { decision?: string; status?: TopicStatus }
+): Promise<Topic> {
+  const db = getDatabases();
+  const { databaseId, topicsCollectionId } = getEnv();
+  const topicDoc = await findTopicDoc(topicId);
+  if (!topicDoc) throw new Error("Issue not found");
+
+  const patch: Record<string, string> = {};
+  if (input.decision !== undefined) {
+    patch.decision = input.decision.slice(0, 5000);
+  }
+  if (input.status) {
+    patch.status = input.status;
+    patch.statusLabel = STATUS_LABELS[input.status];
+  }
+  if (!Object.keys(patch).length) {
+    return mapTopic(topicDoc as unknown as Record<string, unknown>);
+  }
+
+  const updated = await db.updateDocument(databaseId, topicsCollectionId, topicDoc.$id, patch);
+  return mapTopic(updated as unknown as Record<string, unknown>);
 }
 
 export async function moveTopic(topicId: TopicId, orgId: OrgId): Promise<Topic> {
@@ -272,10 +299,16 @@ async function ensureTopic(topic: Topic) {
   const found = await findTopicDoc(topic.id);
   if (found) {
     const currentOrg = String((found as { orgId?: string }).orgId || "");
+    const patch: Record<string, string> = {};
     if (!currentOrg) {
-      await db.updateDocument(databaseId, topicsCollectionId, found.$id, {
-        orgId: topic.orgId || DEFAULT_ORG_ID,
-      });
+      patch.orgId = topic.orgId || DEFAULT_ORG_ID;
+    }
+    const currentDecision = String((found as { decision?: string }).decision || "");
+    if (!currentDecision && topic.decision) {
+      patch.decision = topic.decision;
+    }
+    if (Object.keys(patch).length) {
+      await db.updateDocument(databaseId, topicsCollectionId, found.$id, patch);
     }
     return { created: false };
   }
@@ -293,6 +326,7 @@ async function ensureTopic(topic: Topic) {
       statusLabel: topic.statusLabel,
       icon: topic.icon,
       summary: topic.summary,
+      decision: topic.decision || "",
       sortOrder: topic.sortOrder,
     },
     perms()

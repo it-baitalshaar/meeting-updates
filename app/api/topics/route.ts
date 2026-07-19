@@ -111,24 +111,26 @@ export async function PATCH(req: NextRequest) {
     const isUpdate =
       body.action === "update" ||
       body.decision !== undefined ||
+      body.decisionBy !== undefined ||
       (body.status && !body.orgId);
 
     if (isUpdate) {
       const decision = body.decision !== undefined ? String(body.decision) : undefined;
+      const decisionBy = body.decisionBy !== undefined ? String(body.decisionBy) : undefined;
       const status = body.status ? (body.status as TopicStatus) : undefined;
 
       if (!isAppwriteConfigured()) {
-        const topic = localUpdateTopic(topicId, { decision, status });
+        const topic = localUpdateTopic(topicId, { decision, decisionBy, status });
         return NextResponse.json({ source: "local", topic, action: "update" });
       }
-      const topic = await updateTopicFields(topicId, { decision, status });
+      const topic = await updateTopicFields(topicId, { decision, decisionBy, status });
       return NextResponse.json({ source: "appwrite", topic, action: "update" });
     }
 
     const orgId = String(body.orgId || "").trim() as OrgId;
     if (!orgId) {
       return NextResponse.json(
-        { error: "Provide orgId to move, or decision/status to update." },
+        { error: "Provide orgId to move, or decision/decisionBy/status to update." },
         { status: 400 }
       );
     }

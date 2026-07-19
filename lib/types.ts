@@ -33,6 +33,8 @@ export interface Topic {
   summary: string;
   /** What was decided for this issue (editable). */
   decision: string;
+  /** Who made / owns the decision (name or role). */
+  decisionBy: string;
   sortOrder: number;
   /** Appwrite document $id — needed for updates/moves */
   docId?: string;

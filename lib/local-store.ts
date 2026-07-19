@@ -67,6 +67,7 @@ export function localCreateTopic(input: {
     short: (input.short || input.title).trim(),
     summary: (input.summary || input.short || input.title).trim(),
     decision: "",
+    decisionBy: "",
     icon: input.icon || "📝",
     status,
     statusLabel: STATUS_LABELS[status],
@@ -78,7 +79,7 @@ export function localCreateTopic(input: {
 
 export function localUpdateTopic(
   topicId: TopicId,
-  input: { decision?: string; status?: TopicStatus }
+  input: { decision?: string; decisionBy?: string; status?: TopicStatus }
 ): Topic {
   let updated: Topic | null = null;
   topics = topics.map((t) => {
@@ -86,6 +87,7 @@ export function localUpdateTopic(
     updated = {
       ...t,
       decision: input.decision !== undefined ? input.decision : t.decision,
+      decisionBy: input.decisionBy !== undefined ? input.decisionBy : t.decisionBy,
       status: input.status || t.status,
       statusLabel: input.status ? STATUS_LABELS[input.status] : t.statusLabel,
     };

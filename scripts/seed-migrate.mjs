@@ -42,13 +42,13 @@ const SEED_ORGS = [
 ];
 
 const SEED_TOPICS = [
-  { id: "etisalat", orgId: "al-saqiya", title: "Etisalat Migration", short: "Cloud Talk plan · email license gap", status: "review", statusLabel: "Under Review", icon: "📡", sortOrder: 1, summary: "New Etisalat Cloud Talk plan at AED 1,475/month (excl. VAT).", decision: "" },
-  { id: "router", orgId: "al-saqiya", title: "Router / Network", short: "In-house upgrade decision", status: "done", statusLabel: "Decision Made", icon: "🔀", sortOrder: 2, summary: "Linksys Velop WRT Pro 7 or Ruijie EG105G-P-V3 — in-house.", decision: "Proceed with Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house, not via vendor install." },
-  { id: "erp", orgId: "al-saqiya", title: "ERP — Odoo vs ERPNext vs Ours", short: "Quotes + build progress", status: "progress", statusLabel: "In Progress", icon: "📦", sortOrder: 3, summary: "Building Our ERP with Cursor; vendor quotes on file.", decision: "" },
-  { id: "server", orgId: "al-saqiya", title: "Server Procurement", short: "Quotes on file — decide after router", status: "hold", statusLabel: "On Hold", icon: "🖥️", sortOrder: 4, summary: "Abu Alsudais / Unity quotes retained.", decision: "Deferred — decide after router upgrade is complete." },
-  { id: "firewall", orgId: "al-saqiya", title: "Sharafudheen — Firewall / Downloads", short: "WhatsApp & email file blocks", status: "blocked", statusLabel: "Still Open", icon: "🛡️", sortOrder: 5, summary: "Firewall blocks WhatsApp/email downloads.", decision: "" },
-  { id: "device-upgrades-essa-aamir", orgId: "bait-al-shaar", title: "Device upgrades — Essa & Aamir", short: "Hardware refresh for Essa and Aamir", status: "progress", statusLabel: "In Progress", icon: "💻", sortOrder: 1, summary: "Plan and execute device upgrades for Essa and Aamir.", decision: "" },
-  { id: "laptop-handover-usman", orgId: "bait-al-shaar", title: "Aamir's laptop → Usman", short: "Handover to new engineer Usman", status: "review", statusLabel: "Under Review", icon: "🔄", sortOrder: 2, summary: "Aamir's laptop handed over to Usman — backup/wipe and asset update.", decision: "" },
+  { id: "etisalat", orgId: "al-saqiya", title: "Etisalat Migration", short: "Cloud Talk plan · email license gap", status: "review", statusLabel: "Under Review", icon: "📡", sortOrder: 1, summary: "New Etisalat Cloud Talk plan at AED 1,475/month (excl. VAT).", decision: "", decisionBy: "" },
+  { id: "router", orgId: "al-saqiya", title: "Router / Network", short: "In-house upgrade decision", status: "done", statusLabel: "Decision Made", icon: "🔀", sortOrder: 2, summary: "Linksys Velop WRT Pro 7 or Ruijie EG105G-P-V3 — in-house.", decision: "Proceed with Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house, not via vendor install.", decisionBy: "Aamir (IT) / Mr. Abdulla" },
+  { id: "erp", orgId: "al-saqiya", title: "ERP — Odoo vs ERPNext vs Ours", short: "Quotes + build progress", status: "progress", statusLabel: "In Progress", icon: "📦", sortOrder: 3, summary: "Building Our ERP with Cursor; vendor quotes on file.", decision: "", decisionBy: "" },
+  { id: "server", orgId: "al-saqiya", title: "Server Procurement", short: "Quotes on file — decide after router", status: "hold", statusLabel: "On Hold", icon: "🖥️", sortOrder: 4, summary: "Abu Alsudais / Unity quotes retained.", decision: "Deferred — decide after router upgrade is complete.", decisionBy: "" },
+  { id: "firewall", orgId: "al-saqiya", title: "Sharafudheen — Firewall / Downloads", short: "WhatsApp & email file blocks", status: "blocked", statusLabel: "Still Open", icon: "🛡️", sortOrder: 5, summary: "Firewall blocks WhatsApp/email downloads.", decision: "", decisionBy: "" },
+  { id: "device-upgrades-essa-aamir", orgId: "bait-al-shaar", title: "Device upgrades — Essa & Aamir", short: "Hardware refresh for Essa and Aamir", status: "progress", statusLabel: "In Progress", icon: "💻", sortOrder: 1, summary: "Plan and execute device upgrades for Essa and Aamir.", decision: "", decisionBy: "" },
+  { id: "laptop-handover-usman", orgId: "bait-al-shaar", title: "Aamir's laptop → Usman", short: "Handover to new engineer Usman", status: "review", statusLabel: "Under Review", icon: "🔄", sortOrder: 2, summary: "Aamir's laptop handed over to Usman — backup/wipe and asset update.", decision: "", decisionBy: "" },
 ];
 
 const SEED_UPDATES = [
@@ -95,11 +95,14 @@ async function main() {
   let decisionBackfill = 0;
   for (const doc of topicsNow.documents) {
     const seed = SEED_TOPICS.find((t) => t.id === doc.topicId);
-    if (!seed?.decision) continue;
-    if (doc.decision) continue;
-    await db.updateDocument(databaseId, topicsId, doc.$id, { decision: seed.decision });
+    if (!seed) continue;
+    const patch = {};
+    if (seed.decision && !doc.decision) patch.decision = seed.decision;
+    if (seed.decisionBy && !doc.decisionBy) patch.decisionBy = seed.decisionBy;
+    if (!Object.keys(patch).length) continue;
+    await db.updateDocument(databaseId, topicsId, doc.$id, patch);
     decisionBackfill++;
-    console.log("+ decision", doc.topicId);
+    console.log("+ decision fields", doc.topicId);
   }
   console.log("decision backfill=", decisionBackfill);
 
@@ -112,6 +115,7 @@ async function main() {
       topicId: t.id, orgId: t.orgId, title: t.title, short: t.short,
       status: t.status, statusLabel: t.statusLabel, icon: t.icon, summary: t.summary,
       decision: t.decision || "",
+      decisionBy: t.decisionBy || "",
       sortOrder: t.sortOrder,
     }, perms);
     console.log("+ topic", t.id);

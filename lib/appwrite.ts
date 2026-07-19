@@ -73,6 +73,7 @@ function mapTopic(doc: Record<string, unknown>): Topic {
     icon: String(doc.icon || "•"),
     summary: String(doc.summary || ""),
     decision: String(doc.decision || ""),
+    decisionBy: String(doc.decisionBy || ""),
     sortOrder: Number(doc.sortOrder || 0),
     docId: String(doc.$id || ""),
   };
@@ -211,6 +212,7 @@ export async function createTopic(input: {
       icon: input.icon || "📝",
       summary: (input.summary || input.short || input.title).trim().slice(0, 2000),
       decision: "",
+      decisionBy: "",
       sortOrder: nextSort,
     },
     perms()
@@ -221,7 +223,7 @@ export async function createTopic(input: {
 
 export async function updateTopicFields(
   topicId: TopicId,
-  input: { decision?: string; status?: TopicStatus }
+  input: { decision?: string; decisionBy?: string; status?: TopicStatus }
 ): Promise<Topic> {
   const db = getDatabases();
   const { databaseId, topicsCollectionId } = getEnv();
@@ -231,6 +233,9 @@ export async function updateTopicFields(
   const patch: Record<string, string> = {};
   if (input.decision !== undefined) {
     patch.decision = input.decision.slice(0, 5000);
+  }
+  if (input.decisionBy !== undefined) {
+    patch.decisionBy = input.decisionBy.slice(0, 128);
   }
   if (input.status) {
     patch.status = input.status;
@@ -307,6 +312,10 @@ async function ensureTopic(topic: Topic) {
     if (!currentDecision && topic.decision) {
       patch.decision = topic.decision;
     }
+    const currentBy = String((found as { decisionBy?: string }).decisionBy || "");
+    if (!currentBy && topic.decisionBy) {
+      patch.decisionBy = topic.decisionBy;
+    }
     if (Object.keys(patch).length) {
       await db.updateDocument(databaseId, topicsCollectionId, found.$id, patch);
     }
@@ -327,6 +336,7 @@ async function ensureTopic(topic: Topic) {
       icon: topic.icon,
       summary: topic.summary,
       decision: topic.decision || "",
+      decisionBy: topic.decisionBy || "",
       sortOrder: topic.sortOrder,
     },
     perms()

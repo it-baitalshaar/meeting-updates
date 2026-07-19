@@ -2,60 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { InputFile } from "node-appwrite/file";
 import { ID, Permission, Role } from "node-appwrite";
 import { getEnv, getStorage, isAppwriteConfigured } from "@/lib/appwrite";
+import { CHAT_MODEL, groqSummarize } from "@/lib/groq";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const WHISPER_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
-const CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 const WHISPER_MODEL = "whisper-large-v3-turbo";
-const CHAT_MODEL = "llama-3.3-70b-versatile";
-
-const SUMMARY_PROMPT = `You are an assistant that turns meeting transcripts into clear meeting-update notes.
-
-From the transcript below, produce an editable meeting update with these sections (omit empty ones):
-- Summary (2–4 sentences)
-- Decisions
-- Next actions (with owners if mentioned)
-- Open issues
-
-Use short bullet points. Keep names, amounts, and dates accurate. Do not invent facts.
-Return plain text only (no markdown code fences).`;
-
-async function summarizeTranscript(apiKey: string, transcript: string): Promise<string> {
-  const userContent = `${SUMMARY_PROMPT}
-
----
-TRANSCRIPT:
-${transcript}`;
-
-  const res = await fetch(CHAT_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: CHAT_MODEL, // llama-3.3-70b-versatile
-      messages: [{ role: "user", content: userContent }],
-      temperature: 1,
-      max_completion_tokens: 2048,
-      top_p: 1,
-      stream: false, // non-stream for reliable save-to-update UX
-    }),
-  });
-
-  const json = (await res.json().catch(() => ({}))) as {
-    choices?: { message?: { content?: string } }[];
-    error?: { message?: string };
-  };
-
-  if (!res.ok) {
-    throw new Error(json.error?.message || `Summarization failed (${res.status})`);
-  }
-
-  return String(json.choices?.[0]?.message?.content || "").trim();
-}
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.GROQ_API_KEY?.trim();
@@ -116,7 +69,7 @@ export async function POST(req: NextRequest) {
     let summary = "";
     let summaryError: string | null = null;
     try {
-      summary = await summarizeTranscript(apiKey, text);
+      summary = await groqSummarize(apiKey, text);
     } catch (e) {
       summaryError = e instanceof Error ? e.message : "Summarization failed";
       summary = "";

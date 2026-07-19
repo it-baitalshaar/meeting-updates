@@ -69,8 +69,10 @@ export function MeetingApp() {
   const [decisionForm, setDecisionForm] = useState({
     topicId: "" as TopicId,
     decision: "",
+    decisionBy: "",
     status: "progress" as TopicStatus,
   });
+  const [aiBusy, setAiBusy] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -255,6 +257,7 @@ export function MeetingApp() {
           action: "update",
           topicId: decisionForm.topicId,
           decision: decisionForm.decision,
+          decisionBy: decisionForm.decisionBy,
           status: decisionForm.status,
         }),
       });
@@ -274,9 +277,65 @@ export function MeetingApp() {
     setDecisionForm({
       topicId: topic.id,
       decision: topic.decision || "",
+      decisionBy: topic.decisionBy || "",
       status: topic.status,
     });
     setDecisionOpen(true);
+  }
+
+  async function summarizeDecisionText() {
+    const text = decisionForm.decision.trim();
+    if (text.length < 8) {
+      showToast("Add more decision text first.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const res = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, mode: "decision" }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Summarize failed");
+      setDecisionForm((f) => ({ ...f, decision: String(json.summary || "").trim() }));
+      showToast("AI summary applied — review before saving");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Summarize failed");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  async function summarizeLatestUpdates(topic: Topic) {
+    const notes = updatesFor(topic.id)
+      .slice(0, 8)
+      .map((u) => `- ${u.date} (${u.author}): ${u.text}`)
+      .join("\n");
+    const source = [topic.summary, notes, topic.decision].filter(Boolean).join("\n\n");
+    if (source.trim().length < 8) {
+      showToast("Not enough notes to summarize.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const res = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: source, mode: "decision" }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Summarize failed");
+      openDecisionEditor({
+        ...topic,
+        decision: String(json.summary || "").trim() || topic.decision,
+      });
+      showToast("AI draft ready — edit and save");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Summarize failed");
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   const title =
@@ -501,6 +560,14 @@ export function MeetingApp() {
               </button>
               <button
                 type="button"
+                className="btn btn-amber"
+                disabled={aiBusy}
+                onClick={() => summarizeLatestUpdates(activeIssue)}
+              >
+                {aiBusy ? "Summarizing…" : "Summarize with AI"}
+              </button>
+              <button
+                type="button"
                 className="btn"
                 onClick={() => {
                   setMoveForm({
@@ -525,6 +592,12 @@ export function MeetingApp() {
               ) : (
                 <p>No decision recorded yet. Click <strong style={{ color: "var(--ink)" }}>Edit decision</strong> to add one.</p>
               )}
+              <div className="kv-grid" style={{ marginTop: 12 }}>
+                <div className="kv">
+                  <span>Decided by</span>
+                  <strong>{activeIssue.decisionBy?.trim() || "—"}</strong>
+                </div>
+              </div>
             </div>
 
             <TopicDetails
@@ -674,6 +747,24 @@ export function MeetingApp() {
                   rows={6}
                 />
               </label>
+              <div className="actions">
+                <button
+                  className="btn btn-amber"
+                  type="button"
+                  disabled={aiBusy}
+                  onClick={summarizeDecisionText}
+                >
+                  {aiBusy ? "Summarizing…" : "Summarize with AI"}
+                </button>
+              </div>
+              <label className="field full">
+                Decided by
+                <input
+                  value={decisionForm.decisionBy}
+                  onChange={(e) => setDecisionForm({ ...decisionForm, decisionBy: e.target.value })}
+                  placeholder="e.g. Aamir (IT) / Mr. Abdulla"
+                />
+              </label>
               <label className="field full">
                 Status
                 <select
@@ -760,6 +851,33 @@ export function MeetingApp() {
                   required
                 />
               </label>
+              <div className="actions">
+                <button
+                  className="btn btn-amber"
+                  type="button"
+                  disabled={aiBusy || updateForm.text.trim().length < 8}
+                  onClick={async () => {
+                    setAiBusy(true);
+                    try {
+                      const res = await fetch("/api/summarize", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text: updateForm.text, mode: "notes" }),
+                      });
+                      const json = await res.json();
+                      if (!res.ok) throw new Error(json.error || "Summarize failed");
+                      setUpdateForm((f) => ({ ...f, text: String(json.summary || "").trim() }));
+                      showToast("AI summary applied to notes");
+                    } catch (err) {
+                      showToast(err instanceof Error ? err.message : "Summarize failed");
+                    } finally {
+                      setAiBusy(false);
+                    }
+                  }}
+                >
+                  {aiBusy ? "Summarizing…" : "Summarize with AI"}
+                </button>
+              </div>
               <div className="actions">
                 <button className="btn btn-primary" type="submit" disabled={saving}>
                   {saving ? "Saving…" : "Save update"}

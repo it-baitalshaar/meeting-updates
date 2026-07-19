@@ -40,56 +40,49 @@ function Timeline({ updates }: { updates: MeetingUpdate[] }) {
   );
 }
 
-function Gallery({
-  items,
-  onOpen,
-}: {
-  items: { src: string; caption: string }[];
-  onOpen: (src: string, alt: string) => void;
-}) {
-  return (
-    <div className="gallery">
-      {items.map((item) => (
-        <figure key={item.src}>
-          <img
-            src={item.src}
-            alt={item.caption}
-            onClick={() => onOpen(item.src, item.caption)}
-          />
-          <figcaption>{item.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
-}
-
 export function TopicDetails({
   topicId,
   topic,
   updates,
-  onOpenImage,
 }: {
-  topicId: TopicId | "overview" | "firewall";
+  topicId: TopicId;
   topic?: Topic;
   updates: MeetingUpdate[];
-  onOpenImage: (src: string, alt: string) => void;
 }) {
-  if (topicId === "etisalat" && topic) return <Etisalat topic={topic} updates={updates} onOpenImage={onOpenImage} />;
-  if (topicId === "router" && topic) return <Router topic={topic} updates={updates} />;
-  if (topicId === "server" && topic) return <Server topic={topic} updates={updates} />;
-  if (topicId === "erp" && topic) return <Erp topic={topic} updates={updates} onOpenImage={onOpenImage} />;
-  if (topicId === "firewall" && topic) return <Firewall topic={topic} updates={updates} />;
-  return null;
+  if (!topic) return <div className="panel"><p>Issue not found.</p></div>;
+  if (topicId === "etisalat") return <Etisalat topic={topic} updates={updates} />;
+  if (topicId === "router") return <Router topic={topic} updates={updates} />;
+  if (topicId === "server") return <Server topic={topic} updates={updates} />;
+  if (topicId === "erp") return <Erp topic={topic} updates={updates} />;
+  if (topicId === "firewall") return <Firewall topic={topic} updates={updates} />;
+  return <GenericIssue topic={topic} updates={updates} />;
+}
+
+function GenericIssue({ topic, updates }: { topic: Topic; updates: MeetingUpdate[] }) {
+  return (
+    <>
+      <div className="panel">
+        <div className="topic-card-head">
+          <h3>{topic.icon} {topic.title}</h3>
+          <Badge status={topic.status} label={topic.statusLabel} />
+        </div>
+        <p>{topic.summary || topic.short}</p>
+        <div className="kv-grid">
+          <div className="kv"><span>Organization</span><strong>{topic.orgId}</strong></div>
+          <div className="kv"><span>Status</span><strong>{topic.statusLabel}</strong></div>
+        </div>
+      </div>
+      <Timeline updates={updates} />
+    </>
+  );
 }
 
 function Etisalat({
   topic,
   updates,
-  onOpenImage,
 }: {
   topic: Topic;
   updates: MeetingUpdate[];
-  onOpenImage: (src: string, alt: string) => void;
 }) {
   const emails = 13;
   const included = 4;
@@ -175,19 +168,6 @@ function Etisalat({
         <p style={{ fontSize: "0.85rem" }}>
           Months 2 &amp; 4 fully discounted; months 1,3,5,6 at 25% off; months 7–12 regular. Extra mailbox fees are additive.
         </p>
-      </div>
-
-      <div className="panel">
-        <h3>Reference screenshots</h3>
-        <Gallery
-          onOpen={onOpenImage}
-          items={[
-            { src: "/assets/etisalat-cloud-talk-plan.png", caption: "Cloud Talk plan — costs & Year-1 savings" },
-            { src: "/assets/etisalat-extra-mailboxes.png", caption: "Extra mailboxes — AED 6.00 each" },
-            { src: "/assets/etisalat-current-billing.png", caption: "Current landline / internet bill" },
-            { src: "/assets/etisalat-email-admin.png", caption: "13 used / 20 allocated mailboxes" },
-          ]}
-        />
       </div>
 
       <Timeline updates={updates} />
@@ -301,11 +281,9 @@ function Server({ topic, updates }: { topic: Topic; updates: MeetingUpdate[] }) 
 function Erp({
   topic,
   updates,
-  onOpenImage,
 }: {
   topic: Topic;
   updates: MeetingUpdate[];
-  onOpenImage: (src: string, alt: string) => void;
 }) {
   return (
     <>
@@ -353,10 +331,6 @@ function Erp({
             </tbody>
           </table>
         </div>
-        <Gallery
-          onOpen={onOpenImage}
-          items={[{ src: "/assets/erp-vendor-price-comparison.png", caption: "ERP vendor price comparison" }]}
-        />
         <div className="decision" style={{ marginTop: 12 }}>
           <strong>Meeting outcome:</strong> Compare Odoo vs ERPNext vs our build; keep in-house ERP moving with Cursor while vendor quotes stay as reference.
         </div>

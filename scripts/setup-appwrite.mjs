@@ -1,7 +1,6 @@
 /**
  * Creates Appwrite database, collections, attributes, and storage bucket.
- * Usage: node --env-file=.env.local scripts/setup-appwrite.mjs
- *    or: npm run setup:appwrite  (loads .env.local via dotenv-like parse below)
+ * Safe to re-run — adds organizations + topics.orgId for the org model.
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
@@ -32,6 +31,7 @@ const endpoint = process.env.APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io
 const projectId = process.env.APPWRITE_PROJECT_ID;
 const apiKey = process.env.APPWRITE_API_KEY;
 const databaseId = process.env.APPWRITE_DATABASE_ID || "meeting_updates";
+const orgsId = process.env.APPWRITE_ORGS_COLLECTION_ID || "organizations";
 const topicsId = process.env.APPWRITE_TOPICS_COLLECTION_ID || "topics";
 const updatesId = process.env.APPWRITE_UPDATES_COLLECTION_ID || "updates";
 const bucketId = process.env.APPWRITE_BUCKET_ID || "meeting_files";
@@ -60,12 +60,19 @@ async function ensureCollection(id, name) {
     await databases.getCollection(databaseId, id);
     console.log("✓ Collection exists:", id);
   } catch {
-    await databases.createCollection(databaseId, id, name, [
-      Permission.read(Role.any()),
-      Permission.create(Role.any()),
-      Permission.update(Role.any()),
-      Permission.delete(Role.any()),
-    ], false, true);
+    await databases.createCollection(
+      databaseId,
+      id,
+      name,
+      [
+        Permission.read(Role.any()),
+        Permission.create(Role.any()),
+        Permission.update(Role.any()),
+        Permission.delete(Role.any()),
+      ],
+      false,
+      true
+    );
     console.log("✓ Collection created:", id);
   }
 }
@@ -120,7 +127,12 @@ async function ensureBucket() {
     await storage.createBucket(
       bucketId,
       "Meeting Files",
-      [Permission.read(Role.any()), Permission.create(Role.any()), Permission.update(Role.any()), Permission.delete(Role.any())],
+      [
+        Permission.read(Role.any()),
+        Permission.create(Role.any()),
+        Permission.update(Role.any()),
+        Permission.delete(Role.any()),
+      ],
       false,
       true,
       undefined,
@@ -139,11 +151,22 @@ async function main() {
   console.log("Project:", projectId);
 
   await ensureDatabase();
+  await ensureCollection(orgsId, "Organizations");
   await ensureCollection(topicsId, "Topics");
   await ensureCollection(updatesId, "Updates");
 
+  console.log("Attributes: organizations");
+  await ensureStringAttr(orgsId, "orgId", 64);
+  await ensureStringAttr(orgsId, "name", 128);
+  await ensureStringAttr(orgsId, "short", 256);
+  await ensureStringAttr(orgsId, "icon", 16);
+  await ensureIntegerAttr(orgsId, "sortOrder");
+  await ensureIndex(orgsId, "idx_orgId", IndexType.Unique, ["orgId"]);
+  await ensureIndex(orgsId, "idx_org_sort", IndexType.Key, ["sortOrder"]);
+
   console.log("Attributes: topics");
-  await ensureStringAttr(topicsId, "topicId", 32);
+  await ensureStringAttr(topicsId, "topicId", 64);
+  await ensureStringAttr(topicsId, "orgId", 64, false); // optional for migration of old docs
   await ensureStringAttr(topicsId, "title", 128);
   await ensureStringAttr(topicsId, "short", 256);
   await ensureStringAttr(topicsId, "status", 32);
@@ -152,26 +175,23 @@ async function main() {
   await ensureStringAttr(topicsId, "summary", 2000);
   await ensureIntegerAttr(topicsId, "sortOrder");
   await ensureIndex(topicsId, "idx_topicId", IndexType.Unique, ["topicId"]);
+  await ensureIndex(topicsId, "idx_org", IndexType.Key, ["orgId"]);
   await ensureIndex(topicsId, "idx_sort", IndexType.Key, ["sortOrder"]);
 
   console.log("Attributes: updates");
-  await ensureStringAttr(updatesId, "topicId", 32);
+  await ensureStringAttr(updatesId, "topicId", 64);
   await ensureStringAttr(updatesId, "date", 32);
   await ensureStringAttr(updatesId, "author", 128);
   await ensureStringAttr(updatesId, "text", 5000);
   await ensureIndex(updatesId, "idx_topic", IndexType.Key, ["topicId"]);
   await ensureIndex(updatesId, "idx_date", IndexType.Key, ["date"]);
 
-  // Wait for attributes to become available
   console.log("Waiting for attributes to settle…");
-  await sleep(3000);
+  await sleep(4000);
 
   await ensureBucket();
 
-  console.log("\nDone. Next:");
-  console.log("  1. npm run dev");
-  console.log("  2. Open the app and click “Seed Appwrite” or POST /api/seed");
-  console.log("  3. Deploy to Vercel with the same env vars");
+  console.log("\nDone. Next: npm run dev → Seed data (migrates orgs + Bait Al Shaar issues)");
 }
 
 main().catch((err) => {

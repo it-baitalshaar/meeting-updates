@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAppwriteConfigured, seedIfEmpty } from "@/lib/appwrite";
-import { SEED_TOPICS, SEED_UPDATES } from "@/lib/seed-data";
+import { isAppwriteConfigured, seedAndMigrate } from "@/lib/appwrite";
 import { localReset } from "@/lib/local-store";
 
 export const dynamic = "force-dynamic";
@@ -12,11 +11,11 @@ export async function POST() {
       return NextResponse.json({
         source: "local",
         seeded: true,
-        message: "Local memory reset to seed data. Configure Appwrite for cloud persistence.",
+        message: "Local memory reset with Al Saqiya + Bait Al Shaar orgs and issues.",
       });
     }
 
-    const result = await seedIfEmpty(SEED_TOPICS, SEED_UPDATES);
+    const result = await seedAndMigrate();
     return NextResponse.json({ source: "appwrite", ...result });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Seed failed";

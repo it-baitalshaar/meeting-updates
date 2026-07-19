@@ -1,112 +1,56 @@
-# Meeting Updater — Al Saqiya Trading
+# Meeting Updater — Organizations & Issues
 
-Deploy-ready Next.js app for technical meeting updates, backed by Appwrite (Frankfurt).
+Next.js meeting tracker with **parent organizations** and movable issues, backed by Appwrite (Frankfurt).
 
-**Status:** Appwrite schema + seed are ready. Build passes. Deploy under **your own** Vercel account (do not reuse another user’s CLI login or token).
+## Model
 
-## Topics
+```
+Organization (folder)
+  └── Issue / topic
+        └── Updates (timeline)
+```
 
-1. Etisalat Migration  
-2. Router / Network  
-3. ERP (Odoo vs ERPNext vs Ours)  
-4. Server Procurement  
-5. Technical Issues (Sharafudheen firewall)
+| Organization | Seeded issues |
+|--------------|---------------|
+| **Al Saqiya Trading** | Etisalat, Router, ERP, Server, Firewall |
+| **Bait Al Shaar** | Device upgrades (Essa & Aamir), Aamir’s laptop → Usman |
+
+## How to use
+
+1. Pick an **organization** in the sidebar.
+2. Open an issue, or click **+ Add issue** (choose org, title, summary).
+3. **Move to…** reassigns an issue to another organization.
+4. **+ Add update** appends notes to an issue’s timeline.
+5. **Seed / migrate** creates orgs, backfills `orgId` on old topics, and adds missing Bait Al Shaar issues.
+
+Voice recording remains **Coming Soon**.
 
 ## Local setup
 
 ```powershell
 cd "D:\source\bait_al_shaar\meeting updates"
 npm install
-npm run setup:appwrite   # only if Appwrite DB/collections not created yet
-npm run build
-npm run dev              # http://localhost:3000
+npm run setup:appwrite    # adds organizations collection + topics.orgId
+npm run dev               # then click Seed / migrate
 ```
 
-`.env.local` (local only — never commit) needs Appwrite vars. See `.env.example`.
+## Appwrite collections
 
-Click **Seed data** once if the overview is empty.
+| ID | Purpose |
+|----|---------|
+| `organizations` | Parent folders |
+| `topics` | Issues (`orgId`, `topicId`, …) |
+| `updates` | Timeline notes |
+| `meeting_files` | Future voice uploads |
 
----
+## Vercel env checklist
 
-## Deploy to Vercel (new / different account)
-
-Local project linkage (`.vercel/`) is **not** committed. Any previous account’s OIDC/token was removed from this repo’s env files.
-
-**Do not reuse another account’s `VERCEL_TOKEN` or stay logged into someone else’s CLI session.**
-
-### 1) Sign in as the deploying user
-
-```powershell
-cd "D:\source\bait_al_shaar\meeting updates"
-
-# If another account was logged in on this machine:
-npx vercel logout
-
-# Log in as YOU
-npx vercel login
-```
-
-Or set **your own** token in the shell (not in the repo):
-
-```powershell
-$env:VERCEL_TOKEN = "your_token_from_vercel_account_settings"
-```
-
-### 2) Create / import the project
-
-Suggested name: `alsaqiya-meeting-updater` (the folder name has a space — invalid as a Vercel project name).
-
-**Dashboard:** Import the Git repo (or upload) → Framework **Next.js** → create project under your team.
-
-**CLI:**
-
-```powershell
-npx vercel link --yes --project alsaqiya-meeting-updater
-```
-
-### 3) Set Appwrite env vars (Production + Preview + Development)
+Same as before, plus optional:
 
 | Name | Value |
 |------|--------|
-| `APPWRITE_ENDPOINT` | `https://fra.cloud.appwrite.io/v1` |
-| `APPWRITE_PROJECT_ID` | `6a5c95f0000c65767a80` |
-| `APPWRITE_API_KEY` | *(server API key from Appwrite — ask the project owner)* |
-| `APPWRITE_DATABASE_ID` | `meeting_updates` |
-| `APPWRITE_TOPICS_COLLECTION_ID` | `topics` |
-| `APPWRITE_UPDATES_COLLECTION_ID` | `updates` |
-| `APPWRITE_BUCKET_ID` | `meeting_files` |
-| `MEETING_APP_PIN` | *(optional)* |
+| `APPWRITE_ORGS_COLLECTION_ID` | `organizations` |
 
-### 4) Deploy
+(Plus `APPWRITE_ENDPOINT`, `PROJECT_ID`, `API_KEY`, database/topics/updates/bucket IDs — see `.env.example`.)
 
-```powershell
-npx vercel --prod
-```
-
-Or click **Deploy** in the Vercel dashboard.
-
-### 5) After go-live
-
-1. Open the live URL → **Seed data** only if topics are empty (already seeded in Appwrite).
-2. Appwrite Console → **Settings → Platforms → Web** → add your Vercel domain.
-
----
-
-## Appwrite resources
-
-| Resource | ID |
-|----------|-----|
-| Database | `meeting_updates` |
-| Collection | `topics` |
-| Collection | `updates` |
-| Storage bucket | `meeting_files` |
-
-## Security
-
-- Appwrite API key stays in server env / API routes only — never in the browser.
-- Do not commit `.env.local`, `.vercel/`, or any `VERCEL_TOKEN`.
-- Each deployer uses their own Vercel login/token.
-
-## Voice recording
-
-**Coming Soon** — will use the `meeting_files` bucket for audio and attach transcripts to topic updates.
+Deploy under **your own** Vercel account; do not reuse another user’s token. Run `npm run setup:appwrite` and **Seed / migrate** once against the shared Appwrite project.

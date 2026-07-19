@@ -3,41 +3,44 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "./Badge";
 import { TopicDetails } from "./TopicDetails";
-import type { MeetingMeta, MeetingUpdate, Topic, TopicId, TopicStatus } from "@/lib/types";
+import type {
+  MeetingMeta,
+  MeetingUpdate,
+  Organization,
+  OrgId,
+  Topic,
+  TopicId,
+  TopicStatus,
+} from "@/lib/types";
 import { STATUS_LABELS } from "@/lib/types";
-
-type ViewId = "overview" | TopicId;
 
 type ApiPayload = {
   source: "local" | "appwrite";
   configured: boolean;
   meta: MeetingMeta;
+  organizations: Organization[];
   topics: Topic[];
   updates: MeetingUpdate[];
-  error?: string;
 };
 
-const NAV: { id: ViewId; label: string; hint: string; icon: string }[] = [
-  { id: "overview", label: "Overview", hint: "All tracks", icon: "⌂" },
-  { id: "etisalat", label: "Etisalat", hint: "Migration plan", icon: "📡" },
-  { id: "router", label: "Router", hint: "Decision done", icon: "🔀" },
-  { id: "erp", label: "ERP", hint: "Odoo · ERPNext · Ours", icon: "📦" },
-  { id: "server", label: "Server", hint: "Quotes on hold", icon: "🖥️" },
-  { id: "firewall", label: "Tech Issues", hint: "Firewall / WhatsApp", icon: "🛡️" },
-];
+type NavMode = "org-list" | "issue";
 
 export function MeetingApp() {
-  const [view, setView] = useState<ViewId>("overview");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [data, setData] = useState<ApiPayload | null>(null);
   const [toast, setToast] = useState("");
-  const [updateOpen, setUpdateOpen] = useState(false);
-  const [voiceOpen, setVoiceOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const [orgId, setOrgId] = useState<OrgId>("al-saqiya");
+  const [mode, setMode] = useState<NavMode>("org-list");
+  const [issueId, setIssueId] = useState<TopicId | null>(null);
 
-  const [form, setForm] = useState({
-    topicId: "etisalat" as TopicId,
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [issueOpen, setIssueOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  const [updateForm, setUpdateForm] = useState({
+    topicId: "" as TopicId,
     date: new Date().toISOString().slice(0, 10),
     author: "Aamir",
     text: "",
@@ -45,9 +48,25 @@ export function MeetingApp() {
     pin: "",
   });
 
+  const [issueForm, setIssueForm] = useState({
+    orgId: "al-saqiya" as OrgId,
+    title: "",
+    short: "",
+    summary: "",
+    icon: "📝",
+    status: "progress" as TopicStatus,
+    pin: "",
+  });
+
+  const [moveForm, setMoveForm] = useState({
+    topicId: "" as TopicId,
+    orgId: "" as OrgId,
+    pin: "",
+  });
+
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(""), 2200);
+    window.setTimeout(() => setToast(""), 2400);
   };
 
   const load = useCallback(async () => {
@@ -57,36 +76,52 @@ export function MeetingApp() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
       setData(json);
+      if (json.organizations?.length && !json.organizations.some((o: Organization) => o.id === orgId)) {
+        setOrgId(json.organizations[0].id);
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Load failed");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [orgId]);
 
   useEffect(() => {
     load();
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  const orgs = data?.organizations || [];
   const topics = data?.topics || [];
   const updates = data?.updates || [];
-  const meta = data?.meta;
+  const currentOrg = orgs.find((o) => o.id === orgId) || orgs[0];
+
+  const orgTopics = useMemo(
+    () => topics.filter((t) => t.orgId === orgId).sort((a, b) => a.sortOrder - b.sortOrder),
+    [topics, orgId]
+  );
 
   const counts = useMemo(() => {
     const c = { done: 0, progress: 0, review: 0, blocked: 0, hold: 0 };
-    topics.forEach((t) => {
+    orgTopics.forEach((t) => {
       c[t.status] = (c[t.status] || 0) + 1;
     });
     return c;
-  }, [topics]);
+  }, [orgTopics]);
 
-  const topicMap = useMemo(() => {
-    const m = new Map<TopicId, Topic>();
-    topics.forEach((t) => m.set(t.id, t));
-    return m;
-  }, [topics]);
-
+  const activeIssue = issueId ? topics.find((t) => t.id === issueId) : undefined;
   const updatesFor = (id: TopicId) => updates.filter((u) => u.topicId === id);
+
+  function selectOrg(id: OrgId) {
+    setOrgId(id);
+    setMode("org-list");
+    setIssueId(null);
+  }
+
+  function openIssue(id: TopicId) {
+    setIssueId(id);
+    setMode("issue");
+  }
 
   async function seed() {
     setSaving(true);
@@ -105,7 +140,7 @@ export function MeetingApp() {
 
   async function submitUpdate(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.text.trim()) {
+    if (!updateForm.text.trim()) {
       showToast("Write an update first.");
       return;
     }
@@ -115,21 +150,20 @@ export function MeetingApp() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          topicId: form.topicId,
-          date: form.date,
-          author: form.author,
-          text: form.text,
-          status: form.status || undefined,
-          pin: form.pin || undefined,
+          topicId: updateForm.topicId,
+          date: updateForm.date,
+          author: updateForm.author,
+          text: updateForm.text,
+          status: updateForm.status || undefined,
+          pin: updateForm.pin || undefined,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Save failed");
       setUpdateOpen(false);
-      setForm((f) => ({ ...f, text: "", status: "" }));
-      showToast(`Saved to ${json.source}`);
+      setUpdateForm((f) => ({ ...f, text: "", status: "" }));
+      showToast(`Update saved (${json.source})`);
       await load();
-      if (view === "overview") setView(form.topicId);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -137,68 +171,157 @@ export function MeetingApp() {
     }
   }
 
-  const titles: Record<ViewId, { title: string; sub: string }> = {
-    overview: {
-      title: "Meeting Overview",
-      sub: "Al Saqiya Trading — technical tracks, decisions, and open issues.",
-    },
-    etisalat: {
-      title: "Etisalat Migration",
-      sub: "Cloud Talk plan, email license gap, and Year-1 savings.",
-    },
-    router: {
-      title: "Router / Network",
-      sub: "Vendor quotes compared — final in-house decision.",
-    },
-    erp: {
-      title: "ERP Comparison & Build",
-      sub: "Odoo vs ERPNext vs Our ERP — quotes and progress.",
-    },
-    server: {
-      title: "Server Procurement",
-      sub: "Quotes retained — decision after router.",
-    },
-    firewall: {
-      title: "Technical Issues",
-      sub: "Firewall / WhatsApp / email download blocks and workarounds.",
-    },
-  };
+  async function submitIssue(e: React.FormEvent) {
+    e.preventDefault();
+    if (!issueForm.title.trim()) {
+      showToast("Title is required.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/topics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orgId: issueForm.orgId,
+          title: issueForm.title,
+          short: issueForm.short || issueForm.title,
+          summary: issueForm.summary || issueForm.short || issueForm.title,
+          icon: issueForm.icon || "📝",
+          status: issueForm.status,
+          pin: issueForm.pin || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Create failed");
+      setIssueOpen(false);
+      setIssueForm((f) => ({ ...f, title: "", short: "", summary: "" }));
+      showToast(`Issue created (${json.source})`);
+      await load();
+      if (json.topic?.orgId) setOrgId(json.topic.orgId);
+      if (json.topic?.id) openIssue(json.topic.id);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Create failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function submitMove(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/topics", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topicId: moveForm.topicId,
+          orgId: moveForm.orgId,
+          pin: moveForm.pin || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Move failed");
+      setMoveOpen(false);
+      showToast(`Moved to ${moveForm.orgId}`);
+      await load();
+      if (json.topic?.orgId) {
+        setOrgId(json.topic.orgId);
+        openIssue(json.topic.id);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Move failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const title =
+    mode === "issue" && activeIssue
+      ? activeIssue.title
+      : currentOrg?.name || "Meeting Updater";
+  const subtitle =
+    mode === "issue" && activeIssue
+      ? `${currentOrg?.name || ""} · ${activeIssue.short}`
+      : currentOrg?.short || "Select an organization and manage issues.";
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">AS</div>
+          <div className="brand-mark">MU</div>
           <h1>Meeting Updater</h1>
-          <p>Al Saqiya Trading · Technical tracks</p>
+          <p>Organizations · Issues · Updates</p>
         </div>
 
-        <nav className="nav" aria-label="Topics">
-          {NAV.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-btn ${view === item.id ? "active" : ""}`}
-              onClick={() => setView(item.id)}
-            >
-              <span className="nav-ico">{item.icon}</span>
-              <span className="nav-meta">
-                <strong>{item.label}</strong>
-                <span>{item.hint}</span>
-              </span>
-            </button>
-          ))}
-        </nav>
+        <div className="org-section">
+          <div className="org-label">Organizations</div>
+          <nav className="nav" aria-label="Organizations">
+            {orgs.map((org) => {
+              const count = topics.filter((t) => t.orgId === org.id).length;
+              return (
+                <button
+                  key={org.id}
+                  type="button"
+                  className={`nav-btn ${orgId === org.id ? "active" : ""}`}
+                  onClick={() => selectOrg(org.id)}
+                >
+                  <span className="nav-ico">{org.icon}</span>
+                  <span className="nav-meta">
+                    <strong>{org.name}</strong>
+                    <span>{count} issue{count === 1 ? "" : "s"}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {currentOrg && (
+          <div className="org-section">
+            <div className="org-label">Issues in {currentOrg.name}</div>
+            <nav className="nav issue-nav" aria-label="Issues">
+              <button
+                type="button"
+                className={`nav-btn ${mode === "org-list" ? "active" : ""}`}
+                onClick={() => {
+                  setMode("org-list");
+                  setIssueId(null);
+                }}
+              >
+                <span className="nav-ico">⌂</span>
+                <span className="nav-meta">
+                  <strong>All issues</strong>
+                  <span>Overview</span>
+                </span>
+              </button>
+              {orgTopics.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`nav-btn ${mode === "issue" && issueId === t.id ? "active" : ""}`}
+                  onClick={() => openIssue(t.id)}
+                >
+                  <span className="nav-ico">{t.icon}</span>
+                  <span className="nav-meta">
+                    <strong>{t.title}</strong>
+                    <span>{t.statusLabel}</span>
+                  </span>
+                </button>
+              ))}
+            </nav>
+          </div>
+        )}
 
         <div className="storage-chip">
           <strong>Storage</strong>
           {data?.configured ? (
             <span className="ok">Appwrite connected ({data.source})</span>
           ) : (
-            <span className="warn">Local mode — set Appwrite env for cloud sync</span>
+            <span className="warn">Local mode — configure Appwrite for cloud sync</span>
           )}
           <div style={{ marginTop: 8, color: "var(--muted)" }}>
-            Voice recording + transcript → Coming Soon
+            Voice recording → Coming Soon
           </div>
         </div>
       </aside>
@@ -206,29 +329,68 @@ export function MeetingApp() {
       <main className="main">
         <div className="topbar">
           <div>
-            <h2>{titles[view].title}</h2>
-            <p className="sub">{titles[view].sub}</p>
+            {mode === "issue" && (
+              <button
+                type="button"
+                className="btn btn-ghost crumb"
+                onClick={() => {
+                  setMode("org-list");
+                  setIssueId(null);
+                }}
+              >
+                ← {currentOrg?.name || "Organization"}
+              </button>
+            )}
+            <h2>{title}</h2>
+            <p className="sub">{subtitle}</p>
           </div>
           <div className="actions">
             <button
               className="btn btn-primary"
               type="button"
               onClick={() => {
-                setForm((f) => ({
+                setIssueForm((f) => ({ ...f, orgId }));
+                setIssueOpen(true);
+              }}
+            >
+              + Add issue
+            </button>
+            <button
+              className="btn"
+              type="button"
+              onClick={() => {
+                const tid = issueId || orgTopics[0]?.id || "";
+                setUpdateForm((f) => ({
                   ...f,
-                  topicId: view === "overview" ? "etisalat" : (view as TopicId),
+                  topicId: tid,
                   date: new Date().toISOString().slice(0, 10),
                 }));
                 setUpdateOpen(true);
               }}
+              disabled={!orgTopics.length}
             >
-              + Add Update
+              + Add update
+            </button>
+            <button
+              className="btn"
+              type="button"
+              disabled={!orgTopics.length}
+              onClick={() => {
+                setMoveForm({
+                  topicId: issueId || orgTopics[0]?.id || "",
+                  orgId: orgs.find((o) => o.id !== orgId)?.id || orgId,
+                  pin: "",
+                });
+                setMoveOpen(true);
+              }}
+            >
+              Move to…
             </button>
             <button className="btn btn-amber" type="button" onClick={() => setVoiceOpen(true)}>
               Voice (Soon)
             </button>
-            <button className="btn" type="button" disabled={saving} onClick={seed}>
-              Seed data
+            <button className="btn btn-ghost" type="button" disabled={saving} onClick={seed}>
+              Seed / migrate
             </button>
             <button className="btn btn-ghost" type="button" onClick={load}>
               Refresh
@@ -237,62 +399,200 @@ export function MeetingApp() {
         </div>
 
         {loading && !data ? (
-          <div className="loading">Loading meeting data…</div>
-        ) : (
+          <div className="loading">Loading…</div>
+        ) : mode === "org-list" ? (
           <div className="view">
-            {view === "overview" && (
-              <>
-                <div className="stat-row">
-                  <div className="stat ok"><label>Decided</label><strong>{counts.done}</strong></div>
-                  <div className="stat info"><label>In progress</label><strong>{counts.progress + counts.review}</strong></div>
-                  <div className="stat open"><label>Blocked</label><strong>{counts.blocked}</strong></div>
-                  <div className="stat warn"><label>On hold</label><strong>{counts.hold}</strong></div>
-                </div>
+            <div className="stat-row">
+              <div className="stat ok"><label>Decided</label><strong>{counts.done}</strong></div>
+              <div className="stat info"><label>In progress</label><strong>{counts.progress + counts.review}</strong></div>
+              <div className="stat open"><label>Blocked</label><strong>{counts.blocked}</strong></div>
+              <div className="stat warn"><label>On hold</label><strong>{counts.hold}</strong></div>
+            </div>
 
-                <div className="panel">
-                  <h3>Meeting snapshot — {meta?.company || "Al Saqiya Trading"}</h3>
-                  <p>
-                    Last updated: <strong style={{ color: "var(--ink)" }}>{meta?.lastMeetingDate}</strong>
-                    {meta?.attendees?.length ? ` · ${meta.attendees.join(", ")}` : null}
-                  </p>
-                  <p>
-                    Five technical tracks from this cycle. Open a topic for cost sheets, decisions, and the update log.
-                    Saves go to {data?.configured ? "Appwrite" : "local memory until Appwrite is configured"}.
-                  </p>
-                </div>
+            <div className="panel">
+              <h3>{currentOrg?.icon} {currentOrg?.name}</h3>
+              <p>
+                {orgTopics.length} issue{orgTopics.length === 1 ? "" : "s"} in this organization.
+                Use <strong style={{ color: "var(--ink)" }}>Add issue</strong> for new items
+                (e.g. device upgrades), or <strong style={{ color: "var(--ink)" }}>Move to…</strong> to
+                reassign an issue to another org.
+              </p>
+            </div>
 
-                <div className="topic-grid">
-                  {topics.map((t) => {
-                    const latest = updatesFor(t.id)[0];
-                    return (
-                      <button key={t.id} type="button" className="topic-card" onClick={() => setView(t.id)}>
-                        <div className="topic-card-head">
-                          <h3>{t.icon} {t.title}</h3>
-                          <Badge status={t.status} label={t.statusLabel} />
-                        </div>
-                        <p>{t.summary}</p>
-                        <div className="latest">
-                          <strong>Latest: </strong>
-                          {latest ? `${latest.text.slice(0, 140)}${latest.text.length > 140 ? "…" : ""}` : "No updates yet"}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+            <div className="topic-grid">
+              {orgTopics.map((t) => {
+                const latest = updatesFor(t.id)[0];
+                return (
+                  <button key={t.id} type="button" className="topic-card" onClick={() => openIssue(t.id)}>
+                    <div className="topic-card-head">
+                      <h3>{t.icon} {t.title}</h3>
+                      <Badge status={t.status} label={t.statusLabel} />
+                    </div>
+                    <p>{t.summary}</p>
+                    <div className="latest">
+                      <strong>Latest: </strong>
+                      {latest
+                        ? `${latest.text.slice(0, 140)}${latest.text.length > 140 ? "…" : ""}`
+                        : "No updates yet"}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-            {view !== "overview" && topicMap.get(view) && (
-              <TopicDetails
-                topicId={view}
-                topic={topicMap.get(view)}
-                updates={updatesFor(view)}
-                onOpenImage={(src, alt) => setLightbox({ src, alt })}
-              />
+            {!orgTopics.length && (
+              <div className="panel">
+                <p>No issues yet. Click <strong>+ Add issue</strong> or <strong>Seed / migrate</strong>.</p>
+              </div>
             )}
           </div>
+        ) : activeIssue ? (
+          <div className="view">
+            <div className="panel actions-inline">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setMoveForm({
+                    topicId: activeIssue.id,
+                    orgId: orgs.find((o) => o.id !== activeIssue.orgId)?.id || activeIssue.orgId,
+                    pin: "",
+                  });
+                  setMoveOpen(true);
+                }}
+              >
+                Move to another organization…
+              </button>
+            </div>
+            <TopicDetails
+              topicId={activeIssue.id}
+              topic={activeIssue}
+              updates={updatesFor(activeIssue.id)}
+            />
+          </div>
+        ) : (
+          <div className="panel"><p>Select an issue.</p></div>
         )}
       </main>
+
+      {issueOpen && (
+        <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setIssueOpen(false)}>
+          <div className="modal">
+            <div className="modal-head">
+              <h3>Add new issue</h3>
+              <button className="btn btn-ghost" type="button" onClick={() => setIssueOpen(false)}>Close</button>
+            </div>
+            <form className="form-grid" onSubmit={submitIssue}>
+              <label className="field full">
+                Organization
+                <select
+                  value={issueForm.orgId}
+                  onChange={(e) => setIssueForm({ ...issueForm, orgId: e.target.value })}
+                >
+                  {orgs.map((o) => (
+                    <option key={o.id} value={o.id}>{o.icon} {o.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field full">
+                Title
+                <input
+                  value={issueForm.title}
+                  onChange={(e) => setIssueForm({ ...issueForm, title: e.target.value })}
+                  placeholder="e.g. Device upgrades for new hire"
+                  required
+                />
+              </label>
+              <div className="form-row">
+                <label className="field">
+                  Short label
+                  <input
+                    value={issueForm.short}
+                    onChange={(e) => setIssueForm({ ...issueForm, short: e.target.value })}
+                    placeholder="One-line hint"
+                  />
+                </label>
+                <label className="field">
+                  Icon
+                  <input
+                    value={issueForm.icon}
+                    onChange={(e) => setIssueForm({ ...issueForm, icon: e.target.value })}
+                    placeholder="📝"
+                  />
+                </label>
+              </div>
+              <label className="field full">
+                Summary
+                <textarea
+                  value={issueForm.summary}
+                  onChange={(e) => setIssueForm({ ...issueForm, summary: e.target.value })}
+                  placeholder="Background / what needs to happen…"
+                />
+              </label>
+              <label className="field full">
+                Status
+                <select
+                  value={issueForm.status}
+                  onChange={(e) => setIssueForm({ ...issueForm, status: e.target.value as TopicStatus })}
+                >
+                  {(Object.keys(STATUS_LABELS) as TopicStatus[]).map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="actions">
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  {saving ? "Saving…" : "Create issue"}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => setIssueOpen(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {moveOpen && (
+        <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setMoveOpen(false)}>
+          <div className="modal">
+            <div className="modal-head">
+              <h3>Move issue</h3>
+              <button className="btn btn-ghost" type="button" onClick={() => setMoveOpen(false)}>Close</button>
+            </div>
+            <form className="form-grid" onSubmit={submitMove}>
+              <label className="field full">
+                Issue
+                <select
+                  value={moveForm.topicId}
+                  onChange={(e) => setMoveForm({ ...moveForm, topicId: e.target.value })}
+                >
+                  {topics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.icon} {t.title} ({t.orgId})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field full">
+                Move to organization
+                <select
+                  value={moveForm.orgId}
+                  onChange={(e) => setMoveForm({ ...moveForm, orgId: e.target.value })}
+                >
+                  {orgs.map((o) => (
+                    <option key={o.id} value={o.id}>{o.icon} {o.name}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="actions">
+                <button className="btn btn-primary" type="submit" disabled={saving}>
+                  {saving ? "Moving…" : "Move issue"}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => setMoveOpen(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {updateOpen && (
         <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setUpdateOpen(false)}>
@@ -304,10 +604,10 @@ export function MeetingApp() {
             <form className="form-grid" onSubmit={submitUpdate}>
               <div className="form-row">
                 <label className="field">
-                  Topic
+                  Issue
                   <select
-                    value={form.topicId}
-                    onChange={(e) => setForm({ ...form, topicId: e.target.value as TopicId })}
+                    value={updateForm.topicId}
+                    onChange={(e) => setUpdateForm({ ...updateForm, topicId: e.target.value })}
                   >
                     {topics.map((t) => (
                       <option key={t.id} value={t.id}>{t.icon} {t.title}</option>
@@ -318,8 +618,8 @@ export function MeetingApp() {
                   Date
                   <input
                     type="date"
-                    value={form.date}
-                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                    value={updateForm.date}
+                    onChange={(e) => setUpdateForm({ ...updateForm, date: e.target.value })}
                     required
                   />
                 </label>
@@ -328,15 +628,15 @@ export function MeetingApp() {
                 <label className="field">
                   Author
                   <input
-                    value={form.author}
-                    onChange={(e) => setForm({ ...form, author: e.target.value })}
+                    value={updateForm.author}
+                    onChange={(e) => setUpdateForm({ ...updateForm, author: e.target.value })}
                   />
                 </label>
                 <label className="field">
                   Change status
                   <select
-                    value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value as "" | TopicStatus })}
+                    value={updateForm.status}
+                    onChange={(e) => setUpdateForm({ ...updateForm, status: e.target.value as "" | TopicStatus })}
                   >
                     <option value="">Keep current</option>
                     {(Object.keys(STATUS_LABELS) as TopicStatus[]).map((s) => (
@@ -348,19 +648,10 @@ export function MeetingApp() {
               <label className="field full">
                 Update notes
                 <textarea
-                  value={form.text}
-                  onChange={(e) => setForm({ ...form, text: e.target.value })}
+                  value={updateForm.text}
+                  onChange={(e) => setUpdateForm({ ...updateForm, text: e.target.value })}
                   placeholder="What was discussed / decided / next step…"
                   required
-                />
-              </label>
-              <label className="field full">
-                Team PIN (optional — only if set on server)
-                <input
-                  type="password"
-                  value={form.pin}
-                  onChange={(e) => setForm({ ...form, pin: e.target.value })}
-                  placeholder="Leave blank if not configured"
                 />
               </label>
               <div className="actions">
@@ -385,27 +676,9 @@ export function MeetingApp() {
               <div className="mic" aria-hidden>🎙</div>
               <h4>Coming Soon</h4>
               <p style={{ color: "var(--muted)", margin: 0 }}>
-                Record the meeting, store audio in Appwrite Storage, generate a transcript, and file updates into each topic.
+                Record meetings, store audio in Appwrite, and file updates into organization issues.
               </p>
-              <ul>
-                <li>In-browser recording with save-to-file</li>
-                <li>Upload to Appwrite bucket <code>meeting_files</code></li>
-                <li>Speech-to-text transcript</li>
-                <li>Map bullets into Etisalat / Router / ERP / Server / Issues</li>
-              </ul>
             </div>
-          </div>
-        </div>
-      )}
-
-      {lightbox && (
-        <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setLightbox(null)}>
-          <div className="modal wide">
-            <div className="modal-head">
-              <h3>{lightbox.alt}</h3>
-              <button className="btn btn-ghost" type="button" onClick={() => setLightbox(null)}>Close</button>
-            </div>
-            <img className="lightbox-img" src={lightbox.src} alt={lightbox.alt} />
           </div>
         </div>
       )}

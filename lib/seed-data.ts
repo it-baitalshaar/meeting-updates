@@ -1,15 +1,33 @@
-import type { MeetingMeta, MeetingUpdate, Topic } from "./types";
+import type { MeetingMeta, MeetingUpdate, Organization, Topic } from "./types";
 
 export const MEETING_META: MeetingMeta = {
-  company: "Al Saqiya Trading",
+  company: "Meeting Updater",
   meetingTitle: "Technical Meeting Updates",
   lastMeetingDate: "2026-07-19",
   attendees: ["Aamir (IT)", "Mr. Abdulla", "Mohammed"],
 };
 
+export const SEED_ORGS: Organization[] = [
+  {
+    id: "al-saqiya",
+    name: "Al Saqiya Trading",
+    short: "Telecom · network · ERP · server · firewall",
+    icon: "🏢",
+    sortOrder: 1,
+  },
+  {
+    id: "bait-al-shaar",
+    name: "Bait Al Shaar",
+    short: "Devices · handovers · IT ops",
+    icon: "🏠",
+    sortOrder: 2,
+  },
+];
+
 export const SEED_TOPICS: Topic[] = [
   {
     id: "etisalat",
+    orgId: "al-saqiya",
     title: "Etisalat Migration",
     short: "Cloud Talk plan · email license gap",
     status: "review",
@@ -21,6 +39,7 @@ export const SEED_TOPICS: Topic[] = [
   },
   {
     id: "router",
+    orgId: "al-saqiya",
     title: "Router / Network",
     short: "In-house upgrade decision",
     status: "done",
@@ -32,6 +51,7 @@ export const SEED_TOPICS: Topic[] = [
   },
   {
     id: "erp",
+    orgId: "al-saqiya",
     title: "ERP — Odoo vs ERPNext vs Ours",
     short: "Quotes + build progress",
     status: "progress",
@@ -43,6 +63,7 @@ export const SEED_TOPICS: Topic[] = [
   },
   {
     id: "server",
+    orgId: "al-saqiya",
     title: "Server Procurement",
     short: "Quotes on file — decide after router",
     status: "hold",
@@ -54,6 +75,7 @@ export const SEED_TOPICS: Topic[] = [
   },
   {
     id: "firewall",
+    orgId: "al-saqiya",
     title: "Sharafudheen — Firewall / Downloads",
     short: "WhatsApp & email file blocks",
     status: "blocked",
@@ -62,6 +84,30 @@ export const SEED_TOPICS: Topic[] = [
     sortOrder: 5,
     summary:
       "Firewall blocks WhatsApp/email downloads on Sharaf PC and Saqiya 20. Browser email works; WhatsApp still fails even in browser. PDF compressor deployed as interim help.",
+  },
+  {
+    id: "device-upgrades-essa-aamir",
+    orgId: "bait-al-shaar",
+    title: "Device upgrades — Essa & Aamir",
+    short: "Hardware refresh for Essa and Aamir",
+    status: "progress",
+    statusLabel: "In Progress",
+    icon: "💻",
+    sortOrder: 1,
+    summary:
+      "Plan and execute device upgrades for Essa and Aamir. Track models, procurement, imaging, and handover dates under Bait Al Shaar IT.",
+  },
+  {
+    id: "laptop-handover-usman",
+    orgId: "bait-al-shaar",
+    title: "Aamir’s laptop → Usman",
+    short: "Handover to new engineer Usman",
+    status: "review",
+    statusLabel: "Under Review",
+    icon: "🔄",
+    sortOrder: 2,
+    summary:
+      "Aamir’s laptop is being handed over to the new engineer Usman. Confirm wipe/backup, accounts, VPN access, and asset register update.",
   },
 ];
 
@@ -101,4 +147,27 @@ export const SEED_UPDATES: MeetingUpdate[] = [
     author: "Aamir",
     text: "Discussed with Mr. Abdulla and Mohammed. Issue confirmed on Saqiya 20 too. Browser email works; WhatsApp send/download still failing. Compressor tool deployed for large PDFs.",
   },
+  {
+    id: "b1",
+    topicId: "device-upgrades-essa-aamir",
+    date: "2026-07-19",
+    author: "Aamir",
+    text: "Logged device upgrade track for Essa and Aamir under Bait Al Shaar. Next: confirm specs and procurement path.",
+  },
+  {
+    id: "b2",
+    topicId: "laptop-handover-usman",
+    date: "2026-07-19",
+    author: "Aamir",
+    text: "Aamir’s laptop will be handed over to new engineer Usman. Need backup/wipe checklist and asset reassignment.",
+  },
 ];
+
+export function slugifyTopicId(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+  return base || `issue-${Date.now().toString(36)}`;
+}

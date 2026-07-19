@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meeting Updater — Al Saqiya Trading</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <h1>Meeting Updater</h1>
+        <p>Al Saqiya Trading · Technical tracks</p>
+      </div>
+
+      <nav class="nav" aria-label="Topics">
+        <button class="nav-btn active" data-view="overview" type="button">
+          <span class="nav-ico">⌂</span>
+          <span class="nav-meta"><strong>Overview</strong><span>All tracks</span></span>
+        </button>
+        <button class="nav-btn" data-view="etisalat" type="button">
+          <span class="nav-ico">📡</span>
+          <span class="nav-meta"><strong>Etisalat</strong><span>Migration plan</span></span>
+        </button>
+        <button class="nav-btn" data-view="router" type="button">
+          <span class="nav-ico">🔀</span>
+          <span class="nav-meta"><strong>Router</strong><span>Decision done</span></span>
+        </button>
+        <button class="nav-btn" data-view="erp" type="button">
+          <span class="nav-ico">📦</span>
+          <span class="nav-meta"><strong>ERP</strong><span>Odoo · ERPNext · Ours</span></span>
+        </button>
+        <button class="nav-btn" data-view="server" type="button">
+          <span class="nav-ico">🖥️</span>
+          <span class="nav-meta"><strong>Server</strong><span>Quotes on hold</span></span>
+        </button>
+        <button class="nav-btn" data-view="firewall" type="button">
+          <span class="nav-ico">🛡️</span>
+          <span class="nav-meta"><strong>Tech Issues</strong><span>Sharafudheen / firewall</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <strong>Voice + Transcript</strong>
+        <p>Record meetings, save audio, auto-transcribe, and push into topic updates — Coming Soon.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 id="viewTitle">Meeting Overview</h2>
+          <p class="sub" id="viewSub">Al Saqiya Trading — technical tracks, decisions, and open issues.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnAddUpdate" type="button">+ Add Update</button>
+          <button class="btn btn-amber" id="btnVoice" type="button">Voice (Soon)</button>
+          <button class="btn" id="btnExport" type="button">Export</button>
+          <button class="btn btn-ghost" id="btnPrint" type="button">Print</button>
+          <button class="btn btn-ghost" id="btnReset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="viewRoot" class="view active"></div>
+    </main>
+  </div>
+
+  <!-- Add Update Modal -->
+  <div class="modal-backdrop" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="updateModalTitle">Add meeting update</h3>
+        <button class="btn btn-ghost" type="button" data-close="updateModal">Close</button>
+      </div>
+      <form id="updateForm" class="form-grid">
+        <div class="form-row">
+          <label class="field">
+            Topic
+            <select id="updateTopic" required></select>
+          </label>
+          <label class="field">
+            Date
+            <input id="updateDate" type="date" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            Author
+            <input id="updateAuthor" type="text" placeholder="Your name" />
+          </label>
+          <label class="field">
+            Change status (optional)
+            <select id="updateStatus">
+              <option value="">Keep current</option>
+              <option value="progress">In Progress</option>
+              <option value="review">Under Review</option>
+              <option value="done">Decision Made</option>
+              <option value="blocked">Still Open / Blocked</option>
+              <option value="hold">On Hold</option>
+            </select>
+          </label>
+        </div>
+        <label class="field full">
+          Update notes
+          <textarea id="updateText" placeholder="What was discussed / decided / next step…" required></textarea>
+        </label>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Save update</button>
+          <button class="btn btn-ghost" type="button" data-close="updateModal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Voice Coming Soon Modal -->
+  <div class="modal-backdrop" id="voiceModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Voice recording</h3>
+        <button class="btn btn-ghost" type="button" data-close="voiceModal">Close</button>
+      </div>
+      <div class="coming-soon">
+        <div class="mic" aria-hidden="true">🎙</div>
+        <h4>Coming Soon</h4>
+        <p style="color:var(--muted);margin:0">Record the meeting, keep the audio file, generate a transcript, and auto-file updates into each topic.</p>
+        <ul>
+          <li>In-browser voice recording with save-to-file</li>
+          <li>Speech-to-text transcript of the meeting</li>
+          <li>Map transcript bullets into Etisalat / Router / ERP / Server / Issues</li>
+          <li>Attach recording link on the update timeline</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h3>Reference</h3>
+        <button class="btn btn-ghost" type="button" data-close="lightboxModal">Close</button>
+      </div>
+      <img class="lightbox-img" id="lightboxImg" alt="" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Deploy-ready Next.js app for technical meeting updates, backed by Appwrite (Frankfurt).
 
-**Status:** Local Appwrite schema + seed are ready. Build passes. Deploy to Vercel yourself when ready.
+**Status:** Appwrite schema + seed are ready. Build passes. Deploy under **your own** Vercel account (do not reuse another user’s CLI login or token).
 
 ## Topics
 
@@ -12,63 +12,87 @@ Deploy-ready Next.js app for technical meeting updates, backed by Appwrite (Fran
 4. Server Procurement  
 5. Technical Issues (Sharafudheen firewall)
 
-## One-time local setup (already done on this machine)
+## Local setup
 
 ```powershell
 cd "D:\source\bait_al_shaar\meeting updates"
 npm install
-npm run setup:appwrite   # creates DB / collections / bucket
+npm run setup:appwrite   # only if Appwrite DB/collections not created yet
 npm run build
 npm run dev              # http://localhost:3000
 ```
 
-Then click **Seed data** once (or `POST /api/seed`) if topics are empty.
+`.env.local` (local only — never commit) needs Appwrite vars. See `.env.example`.
 
-`.env.local` must include:
+Click **Seed data** once if the overview is empty.
 
-- `APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1`
-- `APPWRITE_PROJECT_ID=6a5c95f0000c65767a80`
-- `APPWRITE_API_KEY=` *(your server key — already set locally; do not commit)*
+---
 
-## Deploy to Vercel (you do this)
+## Deploy to Vercel (new / different account)
 
-Suggested project name: `alsaqiya-meeting-updater` (folder name has a space and is invalid as a Vercel name).
+Local project linkage (`.vercel/`) is **not** committed. Any previous account’s OIDC/token was removed from this repo’s env files.
 
-### Option A — Dashboard
+**Do not reuse another account’s `VERCEL_TOKEN` or stay logged into someone else’s CLI session.**
 
-1. Push this folder to GitHub (or import the directory in Vercel).
-2. Create a new Vercel project → Framework: **Next.js**.
-3. In **Settings → Environment Variables**, add every variable below for **Production**, **Preview**, and **Development**.
-4. Deploy.
-5. Open the live URL → click **Seed data** once if the overview is empty.
-6. In Appwrite Console → **Settings → Platforms → Web**, add your Vercel domain (e.g. `alsaqiya-meeting-updater.vercel.app` and `*.vercel.app` if needed).
-
-### Option B — CLI
+### 1) Sign in as the deploying user
 
 ```powershell
 cd "D:\source\bait_al_shaar\meeting updates"
+
+# If another account was logged in on this machine:
+npx vercel logout
+
+# Log in as YOU
 npx vercel login
-npx vercel link --yes --project alsaqiya-meeting-updater
-# Add env vars in the Vercel dashboard (recommended), then:
-npx vercel --prod
 ```
 
-## Exact env vars checklist (paste into Vercel)
+Or set **your own** token in the shell (not in the repo):
+
+```powershell
+$env:VERCEL_TOKEN = "your_token_from_vercel_account_settings"
+```
+
+### 2) Create / import the project
+
+Suggested name: `alsaqiya-meeting-updater` (the folder name has a space — invalid as a Vercel project name).
+
+**Dashboard:** Import the Git repo (or upload) → Framework **Next.js** → create project under your team.
+
+**CLI:**
+
+```powershell
+npx vercel link --yes --project alsaqiya-meeting-updater
+```
+
+### 3) Set Appwrite env vars (Production + Preview + Development)
 
 | Name | Value |
 |------|--------|
 | `APPWRITE_ENDPOINT` | `https://fra.cloud.appwrite.io/v1` |
 | `APPWRITE_PROJECT_ID` | `6a5c95f0000c65767a80` |
-| `APPWRITE_API_KEY` | *(paste from your Appwrite API key — server key with Databases + Storage)* |
+| `APPWRITE_API_KEY` | *(server API key from Appwrite — ask the project owner)* |
 | `APPWRITE_DATABASE_ID` | `meeting_updates` |
 | `APPWRITE_TOPICS_COLLECTION_ID` | `topics` |
 | `APPWRITE_UPDATES_COLLECTION_ID` | `updates` |
 | `APPWRITE_BUCKET_ID` | `meeting_files` |
-| `MEETING_APP_PIN` | *(optional — leave empty unless you want a write PIN)* |
+| `MEETING_APP_PIN` | *(optional)* |
 
-Redeploy after changing env vars.
+### 4) Deploy
 
-## Appwrite resources (created by setup)
+```powershell
+npx vercel --prod
+```
+
+Or click **Deploy** in the Vercel dashboard.
+
+### 5) After go-live
+
+1. Open the live URL → **Seed data** only if topics are empty (already seeded in Appwrite).
+2. Appwrite Console → **Settings → Platforms → Web** → add your Vercel domain.
+
+---
+
+## Appwrite resources
 
 | Resource | ID |
 |----------|-----|
@@ -79,9 +103,9 @@ Redeploy after changing env vars.
 
 ## Security
 
-- API key is used only in Next.js API routes / `scripts/setup-appwrite.mjs` — never in the browser.
-- Do not commit `.env.local`.
-- If an API key was shared in chat, rotate it in the Appwrite console.
+- Appwrite API key stays in server env / API routes only — never in the browser.
+- Do not commit `.env.local`, `.vercel/`, or any `VERCEL_TOKEN`.
+- Each deployer uses their own Vercel login/token.
 
 ## Voice recording
 

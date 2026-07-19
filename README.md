@@ -23,7 +23,16 @@ Organization (folder)
 4. **+ Add update** appends notes to an issue’s timeline.
 5. **Seed / migrate** creates orgs, backfills `orgId` on old topics, and adds missing Bait Al Shaar issues.
 
-Voice recording remains **Coming Soon**.
+## Voice → transcript
+
+1. Click **Voice** in the toolbar.
+2. **Start recording** → speak → **Stop**.
+3. **Transcribe & summarize** (Whisper `whisper-large-v3-turbo` + Llama `llama-3.3-70b-versatile`).
+4. Edit summary and/or transcript, pick org/issue, choose what to save, **Save as meeting update**.
+
+Server env: `GROQ_API_KEY` (also add in Vercel for production). Rotate if shared in chat.
+
+Audio is optionally stored in the Appwrite `meeting_files` bucket when Appwrite is configured.
 
 ## Local setup
 
@@ -41,7 +50,7 @@ npm run dev               # then click Seed / migrate
 | `organizations` | Parent folders |
 | `topics` | Issues (`orgId`, `topicId`, …) |
 | `updates` | Timeline notes |
-| `meeting_files` | Future voice uploads |
+| `meeting_files` | Voice recording uploads (optional) |
 
 ## Vercel env checklist
 
@@ -50,6 +59,7 @@ Same as before, plus optional:
 | Name | Value |
 |------|--------|
 | `APPWRITE_ORGS_COLLECTION_ID` | `organizations` |
+| `GROQ_API_KEY` | *(your Groq key — server only)* |
 
 (Plus `APPWRITE_ENDPOINT`, `PROJECT_ID`, `API_KEY`, database/topics/updates/bucket IDs — see `.env.example`.)
 

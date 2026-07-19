@@ -523,6 +523,7 @@ table.data .save { color: var(--ok); font-weight: 700; }
   box-shadow: var(--shadow);
   animation: rise 0.22s ease;
 }
+.modal.wide { width: min(720px, 100%); }
 .modal-head {
   display: flex;
   justify-content: space-between;
@@ -615,6 +616,47 @@ textarea { min-height: 110px; resize: vertical; }
   font-size: 0.9rem;
 }
 .toast.show { opacity: 1; transform: none; }
+
+.voice-panel { display: grid; gap: 14px; }
+.voice-meter {
+  text-align: center;
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: rgba(15, 122, 106, 0.06);
+  border: 1px solid var(--line);
+}
+.voice-meter .mic {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: var(--amber-soft);
+  border: 1px solid rgba(184, 106, 20, 0.25);
+}
+.voice-meter.live .mic {
+  animation: pulse 1.2s ease infinite;
+  background: var(--rose-soft);
+  border-color: rgba(194, 59, 59, 0.3);
+}
+.voice-timer {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.voice-phase { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.voice-audio { width: 100%; }
+.voice-error {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
 
 .loading {
   padding: 48px;

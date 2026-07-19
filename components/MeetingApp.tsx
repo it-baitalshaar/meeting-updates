@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "./Badge";
 import { TopicDetails } from "./TopicDetails";
+import { VoiceRecorder } from "./VoiceRecorder";
 import type {
   MeetingMeta,
   MeetingUpdate,
@@ -321,7 +322,7 @@ export function MeetingApp() {
             <span className="warn">Local mode — configure Appwrite for cloud sync</span>
           )}
           <div style={{ marginTop: 8, color: "var(--muted)" }}>
-            Voice recording → Coming Soon
+            Voice → Whisper transcript → save as update
           </div>
         </div>
       </aside>
@@ -387,7 +388,7 @@ export function MeetingApp() {
               Move to…
             </button>
             <button className="btn btn-amber" type="button" onClick={() => setVoiceOpen(true)}>
-              Voice (Soon)
+              Voice
             </button>
             <button className="btn btn-ghost" type="button" disabled={saving} onClick={seed}>
               Seed / migrate
@@ -667,19 +668,19 @@ export function MeetingApp() {
 
       {voiceOpen && (
         <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setVoiceOpen(false)}>
-          <div className="modal">
-            <div className="modal-head">
-              <h3>Voice recording</h3>
-              <button className="btn btn-ghost" type="button" onClick={() => setVoiceOpen(false)}>Close</button>
-            </div>
-            <div className="coming-soon">
-              <div className="mic" aria-hidden>🎙</div>
-              <h4>Coming Soon</h4>
-              <p style={{ color: "var(--muted)", margin: 0 }}>
-                Record meetings, store audio in Appwrite, and file updates into organization issues.
-              </p>
-            </div>
-          </div>
+          <VoiceRecorder
+            orgs={orgs}
+            topics={topics}
+            defaultOrgId={orgId}
+            defaultTopicId={issueId || orgTopics[0]?.id}
+            onClose={() => setVoiceOpen(false)}
+            onSaved={async (tid) => {
+              showToast("Voice update saved");
+              await load();
+              setOrgId(topics.find((t) => t.id === tid)?.orgId || orgId);
+              openIssue(tid);
+            }}
+          />
         </div>
       )}
 

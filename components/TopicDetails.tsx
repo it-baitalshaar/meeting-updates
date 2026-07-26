@@ -118,7 +118,11 @@ function Etisalat({
             <span className="feature-cta">Open Cloud PBX guide →</span>
           </a>
           <div className="feature"><strong>4 MS Licenses</strong>Mailboxes in plan</div>
-          <div className="feature"><strong>Cloud Talk</strong>Modern IP phone system</div>
+          <a className="feature feature-link" href="/cloudtalk-mobile.html">
+            <strong>Cloud Talk</strong>
+            Modern IP phone system
+            <span className="feature-cta">Open CloudTalk mobile guide →</span>
+          </a>
           <div className="feature"><strong>2 Free Devices</strong>Mobile / tablet / signage / AP</div>
           <div className="feature"><strong>25% Off</strong>First 6 months</div>
         </div>

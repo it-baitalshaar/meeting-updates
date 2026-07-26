@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How Etisalat (e&amp;) CloudTalk Mobile App Works</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0a1220; --bg2: #101a2e;
+      --panel: rgba(16, 26, 46, 0.74); --panel-solid: #142038;
+      --ink: #e8eef8; --muted: #8b9bb8;
+      --line: rgba(140, 170, 220, 0.16);
+      --teal: #2dd4bf; --teal-dim: rgba(45, 212, 191, 0.15);
+      --blue: #60a5fa; --blue-dim: rgba(96, 165, 250, 0.15);
+      --amber: #fbbf24; --amber-dim: rgba(251, 191, 36, 0.14);
+      --rose: #f87171; --rose-dim: rgba(248, 113, 113, 0.16);
+      --ok: #34d399; --ok-dim: rgba(52, 211, 153, 0.16);
+      --violet: #a78bfa; --violet-dim: rgba(167, 139, 250, 0.14);
+      --glow: 0 0 24px rgba(45, 212, 191, 0.35);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --font: "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Code", Consolas, monospace;
+      --sidebar-w: 260px;
+    }
+    [data-theme="light"] {
+      --bg: #eef4f8; --bg2: #e2ebf4;
+      --panel: rgba(255, 255, 255, 0.78); --panel-solid: #fff;
+      --ink: #142033; --muted: #5a6b84;
+      --line: rgba(20, 40, 70, 0.12);
+      --teal: #0f766e; --teal-dim: rgba(15, 118, 110, 0.1);
+      --blue: #2563eb; --blue-dim: rgba(37, 99, 235, 0.1);
+      --amber: #b45309; --amber-dim: rgba(180, 83, 9, 0.1);
+      --rose: #dc2626; --rose-dim: rgba(220, 38, 38, 0.1);
+      --ok: #059669; --ok-dim: rgba(5, 150, 105, 0.1);
+      --violet: #6d28d9; --violet-dim: rgba(109, 40, 217, 0.1);
+      --glow: 0 0 20px rgba(15, 118, 110, 0.2);
+      --shadow: 0 16px 40px rgba(20, 40, 70, 0.1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: var(--font); color: var(--ink); min-height: 100vh; line-height: 1.5;
+      background:
+        radial-gradient(900px 500px at 8% -8%, rgba(45, 212, 191, 0.13), transparent 50%),
+        radial-gradient(700px 420px at 100% 0%, rgba(96, 165, 250, 0.12), transparent 48%),
+        radial-gradient(560px 380px at 60% 100%, rgba(167, 139, 250, 0.08), transparent 42%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+    }
+    a { color: var(--teal); }
+    button, select, input { font: inherit; color: inherit; }
+    .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 20;
+      padding: 22px 14px; border-right: 1px solid var(--line);
+      background: var(--panel); backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .brand { padding: 6px 8px 12px; border-bottom: 1px solid var(--line); }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 800; color: #041018; margin-bottom: 10px; box-shadow: var(--glow);
+      background: linear-gradient(145deg, var(--teal), var(--blue));
+    }
+    .brand h1 { margin: 0; font-size: 1.1rem; letter-spacing: -0.02em; line-height: 1.25; }
+    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 0.76rem; }
+    .nav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .nav a {
+      display: block; padding: 7px 11px; border-radius: 10px; color: var(--muted);
+      text-decoration: none; font-size: 0.82rem; border: 1px solid transparent; transition: .15s;
+    }
+    .nav a:hover, .nav a.active {
+      color: var(--ink); background: var(--teal-dim); border-color: rgba(45, 212, 191, .28);
+    }
+    .sidebar-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--line); background: var(--panel-solid);
+      color: var(--ink); border-radius: 12px; padding: 10px 14px; cursor: pointer;
+      font-weight: 600; font-size: .86rem; transition: .15s;
+    }
+    .btn:hover { border-color: var(--teal); box-shadow: var(--glow); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #14b8a6); color: #04201c; border-color: transparent;
+    }
+    .btn-ghost { background: transparent; }
+    .btn-sm { padding: 7px 11px; font-size: .8rem; border-radius: 9px; }
+    .main { padding: 28px 32px 80px; max-width: 1140px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+    .topbar h2 { margin: 0; font-size: 1.65rem; letter-spacing: -0.03em; }
+    .topbar .meta { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(167, 139, 250, .28);
+    }
+    .note {
+      margin: 0 0 22px; padding: 12px 16px; border-radius: 12px;
+      background: var(--amber-dim); border: 1px solid rgba(251, 191, 36, .28); font-size: .88rem;
+    }
+    section.block { margin-bottom: 32px; scroll-margin-top: 22px; }
+    .glass {
+      background: var(--panel); backdrop-filter: blur(16px); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+    }
+    .block h3 { margin: 0 0 6px; font-size: 1.22rem; letter-spacing: -0.02em; }
+    .block .lead { color: var(--muted); margin: 0 0 16px; font-size: .9rem; }
+    .flow-steps { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 14px 0; }
+    .flow-step {
+      min-width: 210px; max-width: 340px; width: 100%; text-align: center; padding: 10px 14px;
+      border-radius: 12px; border: 1px solid var(--line); background: var(--panel-solid);
+      font-weight: 600; font-size: .88rem; transition: .2s;
+    }
+    .flow-step.lit { border-color: var(--teal); background: var(--teal-dim); box-shadow: var(--glow); }
+    .flow-step.busy { border-color: var(--rose); background: var(--rose-dim); }
+    .flow-step.ok { border-color: var(--ok); background: var(--ok-dim); }
+    .flow-step.ringing { animation: ringPulse .7s ease-in-out infinite; }
+    .flow-arrow { color: var(--teal); font-size: 1.15rem; line-height: 1.35; opacity: .75; }
+    .flow-and {
+      color: var(--amber); font-size: .75rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; margin: 4px 0;
+    }
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, .5); }
+      50% { box-shadow: 0 0 0 10px rgba(45, 212, 191, 0); }
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .info-card {
+      padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid);
+    }
+    .info-card h4 { margin: 0 0 8px; color: var(--teal); font-size: .95rem; }
+    .info-card p, .info-card ul { margin: 0; font-size: .86rem; color: var(--muted); }
+    .info-card ul { padding-left: 18px; }
+    .info-card .tag {
+      display: inline-block; margin-top: 8px; font-size: .68rem; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--amber);
+      background: var(--amber-dim); padding: 3px 8px; border-radius: 999px;
+    }
+    .check-list { list-style: none; padding: 0; margin: 0; }
+    .check-list li {
+      padding: 7px 0 7px 28px; position: relative; font-size: .88rem; border-bottom: 1px solid var(--line);
+    }
+    .check-list li:last-child { border-bottom: 0; }
+    .check-list li::before {
+      content: "✔"; position: absolute; left: 0; color: var(--ok); font-weight: 800;
+    }
+    .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+    .scenario-card {
+      padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid);
+      cursor: pointer; transition: .15s;
+    }
+    .scenario-card:hover, .scenario-card.active { border-color: var(--teal); box-shadow: var(--glow); }
+    .scenario-card h4 { margin: 0 0 6px; font-size: .92rem; }
+    .scenario-card p { margin: 0; color: var(--muted); font-size: .8rem; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700;
+      background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96, 165, 250, .25);
+    }
+    .chip.ok { background: var(--ok-dim); color: var(--ok); border-color: rgba(52, 211, 153, .3); }
+    .chip.busy { background: var(--rose-dim); color: var(--rose); border-color: rgba(248, 113, 113, .3); }
+    .chip.warn { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 191, 36, .3); }
+    .phone-mock {
+      width: min(280px, 100%); margin: 0 auto; border-radius: 28px; padding: 14px 12px 18px;
+      border: 2px solid var(--line); background: linear-gradient(180deg, #0d1526, #152238);
+      box-shadow: var(--shadow); position: relative;
+    }
+    [data-theme="light"] .phone-mock { background: linear-gradient(180deg, #1a2740, #243552); }
+    .phone-notch {
+      width: 96px; height: 10px; border-radius: 999px; background: #060b14; margin: 0 auto 12px;
+    }
+    .phone-status {
+      display: flex; justify-content: space-between; align-items: center; color: #9fb0cc;
+      font-size: .7rem; margin-bottom: 10px; padding: 0 6px;
+    }
+    .phone-screen {
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px; padding: 12px; min-height: 320px;
+    }
+    .app-title { text-align: center; color: #fff; font-weight: 700; margin-bottom: 12px; font-size: .95rem; }
+    .field-row {
+      display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; cursor: pointer;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; transition: .15s;
+    }
+    .field-row:hover, .field-row.active {
+      border-color: rgba(45, 212, 191, .4); background: rgba(45, 212, 191, .08);
+    }
+    .field-row label { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; color: #8aa0c0; font-weight: 700; }
+    .field-row .val { color: #e8eef8; font-size: .84rem; font-family: var(--mono); }
+    .reg-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 10px var(--ok); display: inline-block;
+    }
+    .reg-dot.off { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+    .notif-stack { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 0 auto; }
+    .notif {
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--panel-solid); display: flex; gap: 12px; align-items: flex-start;
+      animation: notifIn .4s ease;
+    }
+    @keyframes notifIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .notif-icon {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      background: var(--teal-dim); color: var(--teal); font-weight: 800; flex-shrink: 0;
+    }
+    .notif strong { display: block; font-size: .88rem; }
+    .notif span { color: var(--muted); font-size: .78rem; }
+    .quality-meter {
+      height: 12px; border-radius: 999px; background: rgba(0,0,0,.25); overflow: hidden; margin: 8px 0;
+    }
+    .quality-fill { height: 100%; border-radius: inherit; transition: width .5s, background .3s; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    table.data th, table.data td {
+      padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
+    }
+    table.data th {
+      color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .faq-card {
+      padding: 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--panel-solid); cursor: pointer;
+    }
+    .faq-card h4 { margin: 0 0 6px; font-size: .9rem; }
+    .faq-card .ans { display: none; margin-top: 8px; color: var(--muted); font-size: .84rem; }
+    .faq-card.open { border-color: var(--teal); }
+    .faq-card.open .ans { display: block; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
+    }
+    .field select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel-solid);
+    }
+    .sim-log {
+      margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(0,0,0,.22); font-family: var(--mono); font-size: .76rem;
+      max-height: 200px; overflow-y: auto; color: var(--muted);
+    }
+    .sim-log .line { margin: 4px 0; }
+    .sim-log .line.hot { color: var(--teal); }
+    .device-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+    .device {
+      width: 130px; padding: 14px 10px; text-align: center; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--panel-solid); transition: .2s;
+    }
+    .device.ringing { animation: ringPulse .7s ease-in-out infinite; border-color: var(--teal); }
+    .device.answered { border-color: var(--ok); background: var(--ok-dim); }
+    .device.stopped { opacity: .45; }
+    .device .ico { font-size: 1.6rem; margin-bottom: 6px; }
+    .device .name { font-weight: 700; font-size: .84rem; }
+    .compare-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .compare-col {
+      padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid);
+    }
+    .compare-col.win { border-color: rgba(45, 212, 191, .4); background: linear-gradient(160deg, var(--panel-solid), rgba(45, 212, 191, .08)); }
+    .compare-col h4 { margin: 0 0 10px; }
+    .signal-bars { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+    .signal-bars span {
+      width: 5px; background: var(--muted); border-radius: 2px; opacity: .35;
+    }
+    .signal-bars.excellent span { background: var(--ok); opacity: 1; }
+    .signal-bars.weak span:nth-child(-n+2) { background: var(--amber); opacity: 1; }
+    .signal-bars.offline span { background: var(--rose); opacity: .5; }
+    .menu-toggle {
+      display: none; position: fixed; bottom: 18px; right: 18px; z-index: 40;
+      width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--teal), var(--blue)); color: #04201c;
+      font-weight: 800; box-shadow: var(--shadow);
+    }
+    .step-explain {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line);
+      background: rgba(45, 212, 191, .05); font-size: .88rem; min-height: 52px;
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; transform: translateX(-105%);
+        width: min(280px, 86vw); transition: transform .25s ease; box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: grid; place-items: center; }
+      .main { padding: 20px 16px 100px; }
+      .compare-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">e&amp;</div>
+        <h1>CloudTalk Mobile</h1>
+        <p>Office landline on your phone</p>
+      </div>
+      <nav class="nav" id="sideNav">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#what">What is CloudTalk</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#add-user">Adding a User</a>
+        <a href="#login">Login Config</a>
+        <a href="#registration">Registration</a>
+        <a href="#incoming">Incoming Calls</a>
+        <a href="#outgoing">Outgoing Calls</a>
+        <a href="#simultaneous">Simultaneous Ring</a>
+        <a href="#transfer">Transfer</a>
+        <a href="#hold">Call Hold</a>
+        <a href="#devices">Multiple Devices</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#internet">Mobile Internet</a>
+        <a href="#quality">Call Quality</a>
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#config-flow">Config Flow</a>
+        <a href="#faq">FAQ</a>
+        <a href="#advantages">Advantages</a>
+        <a href="#limits">Limitations</a>
+        <a href="#practices">Best Practices</a>
+        <a href="#simulator">Simulator</a>
+      </nav>
+      <div class="sidebar-actions">
+        <button class="btn btn-ghost" id="soundBtn" type="button" aria-pressed="true">🔊 Sound on</button>
+        <button class="btn btn-ghost" id="themeBtn" type="button">Toggle light / dark</button>
+        <a class="btn btn-ghost" href="/cloud-pbx.html" style="text-align:center;text-decoration:none;">Cloud PBX guide →</a>
+        <a class="btn btn-ghost" href="/" style="text-align:center;text-decoration:none;">← Meeting updates</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <span class="badge">Etisalat CloudTalk · Softphone</span>
+          <h2>How Etisalat (e&amp;) CloudTalk Mobile App Works</h2>
+          <div class="meta">Use your office landline anywhere from your mobile phone.</div>
+        </div>
+        <button class="btn btn-primary" id="demoBtn" type="button">▶ Demo mobile call</button>
+      </div>
+
+      <p class="note">
+        <strong>Package note:</strong> Softphone licenses, push notifications, simultaneous ring, call recording, and multi-device registration depend on the e&amp; Cloud PBX / CloudTalk package and admin settings. Confirm with your subscription.
+      </p>
+
+      <!-- 1 OVERVIEW -->
+      <section class="block glass" id="overview">
+        <h3>1 · Overview</h3>
+        <p class="lead">CloudTalk lets employees use their office extension from a mobile device — same business number, from anywhere with internet.</p>
+        <div class="flow-steps" id="overviewFlow">
+          <div class="flow-step">Customer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Public Telephone Network</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Etisalat Cloud PBX</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Internet</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">CloudTalk Mobile App</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Employee Mobile Phone</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animOverview" type="button">Animate call path</button>
+          <span class="chip" id="overviewStatus">Idle</span>
+        </div>
+      </section>
+
+      <!-- 2 WHAT -->
+      <section class="block glass" id="what">
+        <h3>2 · What is CloudTalk</h3>
+        <p class="lead">CloudTalk is a softphone application that connects securely to the company’s Cloud PBX. The employee uses the <strong style="color:var(--ink)">office extension</strong> — not a personal mobile number.</p>
+        <div class="cards">
+          <div class="info-card"><h4>Softphone</h4><p>Software phone that registers as your extension over IP (SIP), instead of a physical desk handset.</p></div>
+          <div class="info-card"><h4>Secure link</h4><p>Authenticates to Cloud PBX so only authorised users can place and receive business calls.</p></div>
+          <div class="info-card"><h4>Devices</h4><p>Android · iPhone · Tablet · Laptop (if supported by the app / package).</p></div>
+          <div class="info-card"><h4>Identity</h4><p>Caller ID and inbound routing use the <em>office</em> number / extension — personal SIM stays separate.</p></div>
+        </div>
+      </section>
+
+      <!-- 3 REQUIREMENTS -->
+      <section class="block glass" id="requirements">
+        <h3>3 · System requirements</h3>
+        <p class="lead">What the company and each user need before CloudTalk can register.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h4>Company must have</h4>
+            <ul class="check-list">
+              <li>Active Etisalat Cloud PBX subscription</li>
+              <li>Administrator account</li>
+              <li>User extension</li>
+              <li>Internet connection</li>
+              <li>CloudTalk license (if required)</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h4>User needs</h4>
+            <ul class="check-list">
+              <li>Android or iPhone</li>
+              <li>CloudTalk app installed</li>
+              <li>Username</li>
+              <li>Password</li>
+              <li>SIP credentials (if applicable)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 ADD USER -->
+      <section class="block glass" id="add-user">
+        <h3>4 · Adding a user</h3>
+        <p class="lead">Administrator provisions the extension; the employee installs and logs in.</p>
+        <div class="flow-steps" id="addUserFlow">
+          <div class="flow-step" data-explain="Admin signs into the Cloud PBX / CloudTalk management portal.">Administrator</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Opens user / extension management in the portal.">Cloud PBX Portal</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Creates extension e.g. 101 with name, DID, and permissions.">Create Extension</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Maps the extension to the employee account / email.">Assign User</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Portal generates username, password, or QR / SIP details.">Generate Login</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Employee installs CloudTalk from App Store / Play Store.">User Downloads App</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="Logs in with provided credentials or scans QR.">User Logs In</div><div class="flow-arrow">↓</div>
+          <div class="flow-step" data-explain="App registers to Cloud PBX — extension shows Online / Ready.">Extension Registered</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animAddUser" type="button">Play setup steps</button>
+          <span class="chip" id="addUserStatus">Ready</span>
+        </div>
+        <div class="step-explain" id="addUserExplain">Press play to walk through each administrator and user step.</div>
+      </section>
+
+      <!-- 5 LOGIN -->
+      <section class="block glass" id="login">
+        <h3>5 · Login configuration</h3>
+        <p class="lead">Tap a field on the mock phone to see what it means. Most values come from the Cloud PBX administrator. Some deployments only need username/password or a QR code — the rest is auto-provisioned.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start">
+          <div class="phone-mock" id="loginPhone">
+            <div class="phone-notch"></div>
+            <div class="phone-status"><span>CloudTalk</span><span><span class="reg-dot off" id="loginDot"></span> Offline</span></div>
+            <div class="phone-screen">
+              <div class="app-title">Sign in</div>
+              <div class="field-row active" data-field="username"><label>Username</label><div class="val">sara.ali</div></div>
+              <div class="field-row" data-field="password"><label>Password</label><div class="val">••••••••</div></div>
+              <div class="field-row" data-field="extension"><label>Extension</label><div class="val">101</div></div>
+              <div class="field-row" data-field="server"><label>Server Address</label><div class="val">pbx.example.ae</div></div>
+              <div class="field-row" data-field="domain"><label>Domain</label><div class="val">company.cloudtalk</div></div>
+              <div class="field-row" data-field="sip"><label>SIP ID</label><div class="val">101@company</div></div>
+              <div class="field-row" data-field="auth"><label>Authentication ID</label><div class="val">sip-101</div></div>
+              <div class="field-row" data-field="display"><label>Display Name</label><div class="val">Sara Ali</div></div>
+              <div class="field-row" data-field="company"><label>Company</label><div class="val">Al Saqiya</div></div>
+            </div>
+          </div>
+          <div class="info-card" id="fieldExplain">
+            <h4>Username</h4>
+            <p>Login identity provided by the administrator. Often the same as the portal user or email.</p>
+            <span class="tag">Usually from admin</span>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="fakeLogin" type="button">Simulate login → register</button>
+          <span class="chip" id="loginStatus">Offline</span>
+        </div>
+      </section>
+
+      <!-- 6 REGISTRATION -->
+      <section class="block glass" id="registration">
+        <h3>6 · How mobile registration works</h3>
+        <p class="lead">After login, the app sends a SIP REGISTER over the internet to Cloud PBX. Green status means the extension is online and can receive calls.</p>
+        <div class="flow-steps" id="regFlow">
+          <div class="flow-step">Mobile App</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Internet</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Cloud PBX</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Extension Registered</div><div class="flow-arrow">↓</div>
+          <div class="flow-step ok">Ready</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animReg" type="button">Animate registration</button>
+          <button class="btn btn-sm" id="animRegFail" type="button">Simulate failure</button>
+          <span class="chip" id="regStatus">—</span>
+        </div>
+        <div class="cards" style="margin-top:14px">
+          <div class="info-card"><h4>Registration success</h4><p>App shows Online / Ready. Push notifications (if enabled) keep the phone reachable when the app is backgrounded.</p></div>
+          <div class="info-card"><h4>Registration fails</h4><p>Wrong password, expired license, blocked network, wrong server, or offline device. Fix credentials / network and retry.</p></div>
+        </div>
+      </section>
+
+      <!-- 7 INCOMING -->
+      <section class="block glass" id="incoming">
+        <h3>7 · Incoming calls</h3>
+        <p class="lead">Same Cloud PBX routing — the difference is the endpoint is the mobile app.</p>
+        <div class="scenario-grid" id="inScenarios">
+          <div class="scenario-card active" data-in="main"><h4>Scenario 1 · Main number</h4><p>Customer → Main → PBX → Ext 101 → App rings</p></div>
+          <div class="scenario-card" data-in="did"><h4>Scenario 2 · Direct number</h4><p>Customer → DID → PBX → Assigned ext → App rings</p></div>
+          <div class="scenario-card" data-in="remote"><h4>Scenario 3 · Outside office</h4><p>Employee away · mobile still receives office calls</p></div>
+        </div>
+        <div class="flow-steps" id="inFlow"></div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="playIn" type="button">Play animation</button>
+          <span class="chip" id="inExplain">Main number rings extension on CloudTalk.</span>
+        </div>
+      </section>
+
+      <!-- 8 OUTGOING -->
+      <section class="block glass" id="outgoing">
+        <h3>8 · Outgoing calls</h3>
+        <p class="lead">Employee Mobile → CloudTalk App → Cloud PBX → Customer. The customer sees the <strong style="color:var(--ink)">company / office number</strong>, not the personal mobile number.</p>
+        <div class="flow-steps" id="outFlow">
+          <div class="flow-step">Employee Mobile</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">CloudTalk App</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Cloud PBX</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Customer</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animOut" type="button">Animate outgoing</button>
+        </div>
+        <div class="compare-cols" style="margin-top:16px">
+          <div class="compare-col">
+            <h4>Normal Phone App</h4>
+            <div class="flow-steps">
+              <div class="flow-step">Dial from SIM</div><div class="flow-arrow">↓</div>
+              <div class="flow-step busy">Shows Personal Number</div>
+            </div>
+            <p style="color:var(--muted);font-size:.86rem;margin:0">Callbacks hit the private mobile — not ideal for business.</p>
+          </div>
+          <div class="compare-col win">
+            <h4>CloudTalk</h4>
+            <div class="flow-steps">
+              <div class="flow-step">Dial via softphone</div><div class="flow-arrow">↓</div>
+              <div class="flow-step ok">Shows Office Number</div>
+            </div>
+            <p style="color:var(--muted);font-size:.86rem;margin:0">Callbacks return to the company / extension path.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 SIMULTANEOUS -->
+      <section class="block glass" id="simultaneous">
+        <h3>9 · Simultaneous ring</h3>
+        <p class="lead">One incoming call can ring desk phone, CloudTalk mobile, and desktop softphone together. First answered device takes the call; others stop.</p>
+        <div class="flow-steps">
+          <div class="flow-step">Incoming Call</div>
+          <div class="flow-arrow">↓</div>
+        </div>
+        <div class="device-row" id="simDevices">
+          <div class="device" data-d="desk"><div class="ico">☎️</div><div class="name">Desk Phone</div></div>
+          <div class="device" data-d="mobile"><div class="ico">📱</div><div class="name">CloudTalk Mobile</div></div>
+          <div class="device" data-d="desksoft"><div class="ico">💻</div><div class="name">Desktop Softphone</div></div>
+        </div>
+        <div class="flow-and">AND · all ring together</div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animSimRing" type="button">Demonstrate simultaneous ring</button>
+          <span class="chip" id="simRingStatus">Idle</span>
+        </div>
+        <div class="info-card" style="margin-top:14px">
+          <h4>Advantages</h4>
+          <p>Never miss a call while walking between desk and meeting · Work from home on mobile while desk stays registered · Seamless handoff to whichever device you pick up first. Availability depends on multi-device / fork policy in the package.</p>
+        </div>
+      </section>
+
+      <!-- 10 TRANSFER -->
+      <section class="block glass" id="transfer">
+        <h3>10 · Call transfer</h3>
+        <p class="lead">Transfer from the mobile app the same way as a desk phone — if the feature is enabled.</p>
+        <div class="flow-steps" id="xferFlow">
+          <div class="flow-step">Customer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Extension 101 (mobile)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Transfer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Extension 102</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Connected</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animXfer" type="button">Animate transfer</button>
+        </div>
+        <div class="cards" style="margin-top:14px">
+          <div class="info-card"><h4>Blind transfer</h4><p>Send the call immediately to another extension without speaking to them first. Fast, less context.</p></div>
+          <div class="info-card"><h4>Attended transfer</h4><p>Consult the target first, then complete the handoff. Better customer experience.</p></div>
+        </div>
+      </section>
+
+      <!-- 11 HOLD -->
+      <section class="block glass" id="hold">
+        <h3>11 · Call hold</h3>
+        <p class="lead">Put the caller on hold from the app; Cloud PBX plays music / announcements until you resume.</p>
+        <div class="flow-steps" id="holdFlow">
+          <div class="flow-step">Customer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Employee (CloudTalk)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Hold</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Music On Hold</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Resume</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animHold" type="button">Animate hold</button>
+        </div>
+      </section>
+
+      <!-- 12 DEVICES -->
+      <section class="block glass" id="devices">
+        <h3>12 · Multiple devices</h3>
+        <p class="lead">Can one extension register on desk phone, mobile, laptop, and tablet? It depends on Cloud PBX policy and licensing.</p>
+        <div class="device-row">
+          <div class="device"><div class="ico">☎️</div><div class="name">Desk Phone</div></div>
+          <div class="device"><div class="ico">📱</div><div class="name">Mobile</div></div>
+          <div class="device"><div class="ico">💻</div><div class="name">Laptop</div></div>
+          <div class="device"><div class="ico">📲</div><div class="name">Tablet</div></div>
+        </div>
+        <div class="cards">
+          <div class="info-card"><h4>Multi-device allowed</h4><p>Several endpoints share the extension; simultaneous ring or presence rules decide who rings.</p></div>
+          <div class="info-card"><h4>Single registration</h4><p>Only one active device — logging in on mobile may kick the desk phone offline (or vice versa).</p></div>
+          <div class="info-card"><h4>Action</h4><p>Ask e&amp; / your admin how many concurrent registrations your package allows per extension.</p></div>
+        </div>
+      </section>
+
+      <!-- 13 NOTIFICATIONS -->
+      <section class="block glass" id="notifications">
+        <h3>13 · Notifications</h3>
+        <p class="lead">Mobile OS push keeps the softphone reachable. Tap a type to preview.</p>
+        <div class="scenario-grid" id="notifTypes">
+          <div class="scenario-card active" data-n="incoming"><h4>Incoming Call</h4><p>Full-screen / banner ring</p></div>
+          <div class="scenario-card" data-n="missed"><h4>Missed Call</h4><p>Who called &amp; when</p></div>
+          <div class="scenario-card" data-n="vm"><h4>Voicemail</h4><p>New message alert</p></div>
+          <div class="scenario-card" data-n="xfer"><h4>Transfer</h4><p>Call handed to you</p></div>
+          <div class="scenario-card" data-n="rec"><h4>Recording notice</h4><p>Compliance reminder</p></div>
+        </div>
+        <div class="notif-stack" id="notifPreview"></div>
+        <div class="info-card" style="margin-top:12px" id="notifExplain">
+          <h4>Incoming Call</h4>
+          <p>Push wakes the app so the office call rings even if CloudTalk was in the background. Disable notifications and you may miss calls.</p>
+        </div>
+      </section>
+
+      <!-- 14 INTERNET -->
+      <section class="block glass" id="internet">
+        <h3>14 · Mobile internet</h3>
+        <p class="lead">CloudTalk rides Wi‑Fi, 4G, or 5G. Some sites require VPN. Poor signal causes delay, robot voice, or drops.</p>
+        <div class="cards" id="netCards">
+          <div class="info-card scenario-card active" data-net="wifi" style="cursor:pointer"><h4>Wi‑Fi</h4><p>Best for office / home. Prefer when available.</p></div>
+          <div class="info-card scenario-card" data-net="4g" style="cursor:pointer"><h4>4G</h4><p>Works on the move; watch data and coverage.</p></div>
+          <div class="info-card scenario-card" data-net="5g" style="cursor:pointer"><h4>5G</h4><p>Low latency when coverage is strong.</p></div>
+          <div class="info-card scenario-card" data-net="vpn" style="cursor:pointer"><h4>VPN</h4><p>Only if admin requires it — can add latency.</p></div>
+        </div>
+        <div class="controls">
+          <div class="signal-bars excellent" id="signalBars"><span style="height:6px"></span><span style="height:10px"></span><span style="height:14px"></span><span style="height:18px"></span></div>
+          <button class="btn btn-primary btn-sm" id="animNet" type="button">Simulate weak signal</button>
+          <span class="chip" id="netStatus">Wi‑Fi · Excellent</span>
+        </div>
+      </section>
+
+      <!-- 15 QUALITY -->
+      <section class="block glass" id="quality">
+        <h3>15 · Call quality</h3>
+        <p class="lead">Interactive examples — pick a network condition.</p>
+        <div class="scenario-grid" id="qualityPick">
+          <div class="scenario-card active" data-q="excellent"><h4>Excellent Internet</h4><p>Excellent audio</p></div>
+          <div class="scenario-card" data-q="weak"><h4>Weak Internet</h4><p>Delay</p></div>
+          <div class="scenario-card" data-q="loss"><h4>Packet Loss</h4><p>Robot voice</p></div>
+          <div class="scenario-card" data-q="drop"><h4>Call Drops</h4><p>Connection lost</p></div>
+        </div>
+        <div class="info-card">
+          <h4 id="qTitle">Excellent Internet</h4>
+          <div class="quality-meter"><div class="quality-fill" id="qFill" style="width:95%;background:var(--ok)"></div></div>
+          <p id="qText">Clear voice, low delay. Ideal for Wi‑Fi or strong 5G.</p>
+        </div>
+      </section>
+
+      <!-- 16 FEATURES -->
+      <section class="block glass" id="features">
+        <h3>16 · Features</h3>
+        <p class="lead">Common softphone capabilities. Each depends on the subscribed Cloud PBX package.</p>
+        <div class="cards" id="featureCards"></div>
+      </section>
+
+      <!-- 17 SECURITY -->
+      <section class="block glass" id="security">
+        <h3>17 · Security</h3>
+        <p class="lead">Business calling from a phone still needs enterprise-grade protection.</p>
+        <div class="cards">
+          <div class="info-card"><h4>Encrypted SIP / TLS</h4><p>Signalling protected in transit where enabled by the platform.</p></div>
+          <div class="info-card"><h4>SRTP</h4><p>Media (voice) encryption when negotiated by Cloud PBX and app.</p></div>
+          <div class="info-card"><h4>Authentication</h4><p>Username / password or provisioned tokens required to register.</p></div>
+          <div class="info-card"><h4>Password protection</h4><p>Strong unique passwords; change if shared or leaked.</p></div>
+          <div class="info-card"><h4>Admin permissions</h4><p>Only admins create extensions, reset credentials, and set policies.</p></div>
+          <div class="info-card"><h4>Lost phone</h4><p>Admin can disable the extension or force re-login remotely.</p></div>
+          <div class="info-card"><h4>Remote logout</h4><p>Kill active sessions from the portal if a device is compromised.</p></div>
+        </div>
+      </section>
+
+      <!-- 18 CONFIG FLOW -->
+      <section class="block glass" id="config-flow">
+        <h3>18 · Configuration flow</h3>
+        <p class="lead">End-to-end path from admin setup to ready-to-receive.</p>
+        <div class="flow-steps" id="configFlow">
+          <div class="flow-step">Administrator</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Cloud PBX Portal</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Create Extension</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Assign User</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Generate Credentials</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Employee Downloads CloudTalk</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Login</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Registered</div><div class="flow-arrow">↓</div>
+          <div class="flow-step ok">Ready to Receive Calls</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animConfig" type="button">Play full flow</button>
+        </div>
+      </section>
+
+      <!-- 19 FAQ -->
+      <section class="block glass" id="faq">
+        <h3>19 · FAQ</h3>
+        <p class="lead">Click a card to expand.</p>
+        <div class="faq-grid" id="faqGrid"></div>
+      </section>
+
+      <!-- 20 ADVANTAGES -->
+      <section class="block glass" id="advantages">
+        <h3>20 · Advantages</h3>
+        <p class="lead">Traditional desk phone vs CloudTalk mobile.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Aspect</th><th>Traditional Desk Phone</th><th>CloudTalk Mobile</th></tr></thead>
+            <tbody id="advBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 21 LIMITATIONS -->
+      <section class="block glass" id="limits">
+        <h3>21 · Limitations</h3>
+        <div class="cards">
+          <div class="info-card"><h4>Requires Internet</h4><p>No Wi‑Fi / mobile data → no softphone registration or media.</p></div>
+          <div class="info-card"><h4>Battery consumption</h4><p>Background keep-alive and push can use more power than a desk phone.</p></div>
+          <div class="info-card"><h4>PBX configuration</h4><p>Features only work if admin enabled them for your extension.</p></div>
+          <div class="info-card"><h4>Licensing</h4><p>Softphone seats may be limited by the e&amp; package.</p></div>
+          <div class="info-card"><h4>Push delay</h4><p>OS / network delay can make the first ring a second late.</p></div>
+          <div class="info-card"><h4>Network latency</h4><p>Weak signal → delay, packet loss, robot voice, drops.</p></div>
+        </div>
+      </section>
+
+      <!-- 22 BEST PRACTICES -->
+      <section class="block glass" id="practices">
+        <h3>22 · Best practices</h3>
+        <ul class="check-list">
+          <li>Use Wi‑Fi whenever possible</li>
+          <li>Enable Push Notifications</li>
+          <li>Keep the app updated</li>
+          <li>Use a strong unique password</li>
+          <li>Enable biometrics on the device</li>
+          <li>Use a headset for clearer audio</li>
+          <li>Enable DND after office hours if permitted</li>
+        </ul>
+      </section>
+
+      <!-- 23 SIMULATOR -->
+      <section class="block glass" id="simulator">
+        <h3>23 · Interactive simulator</h3>
+        <p class="lead">Set internet and extension state, choose how the customer calls, then animate.</p>
+        <div class="sim-grid">
+          <div class="field"><label>Internet</label>
+            <select id="simNet"><option value="wifi">Wi‑Fi</option><option value="4g">4G</option><option value="offline">Offline</option></select>
+          </div>
+          <div class="field"><label>Extension</label>
+            <select id="simExt"><option value="online">Online</option><option value="offline">Offline</option><option value="busy">Busy</option></select>
+          </div>
+          <div class="field"><label>Customer calls</label>
+            <select id="simCall"><option value="main">Main Number</option><option value="direct">Direct Number</option><option value="ext">Extension</option></select>
+          </div>
+        </div>
+        <div class="device-row" id="simPhones">
+          <div class="device" data-s="app"><div class="ico">📱</div><div class="name">CloudTalk</div><div class="chip ok" id="simAppChip">Online</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="simStart" type="button">Start Simulation</button>
+          <button class="btn" id="simReset" type="button">Reset</button>
+          <span class="chip" id="simStatus">Ready</span>
+        </div>
+        <div class="sim-log" id="simLog"><div class="line">Simulator ready.</div></div>
+      </section>
+
+      <p class="note" style="margin-top:24px">
+        This page demonstrates common Cloud PBX and CloudTalk concepts. Actual features, licensing, and configuration options vary depending on the Etisalat (e&amp;) Cloud PBX package, administrator settings, and the mobile application version.
+      </p>
+    </main>
+  </div>
+
+  <script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* Sound engine */
+  const Sound = (function () {
+    let ctx = null, master = null, holdTimer = null;
+    let enabled = localStorage.getItem("ct-sound") !== "off";
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.22;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function tone(freq, at, dur, type, vol) {
+      const c = ensure(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      const t0 = c.currentTime + at, v = vol == null ? 0.5 : vol;
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(v, t0 + 0.012);
+      g.gain.setValueAtTime(v, t0 + Math.max(dur - 0.04, 0.02));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    }
+    function pair(f1, f2, at, dur, vol) { tone(f1, at, dur, "sine", vol); tone(f2, at, dur, "sine", vol); }
+    function sweep(from, to, at, dur, vol) {
+      const c = ensure(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + at;
+      o.type = "triangle";
+      o.frequency.setValueAtTime(from, t0);
+      o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.35, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    }
+    return {
+      get enabled() { return enabled; },
+      toggle() { enabled = !enabled; localStorage.setItem("ct-sound", enabled ? "on" : "off"); if (!enabled) this.stopHold(); else ensure(); return enabled; },
+      unlock() { ensure(); },
+      blip() { tone(880, 0, 0.07, "sine", 0.22); },
+      dial() { pair(350, 440, 0, 0.4, 0.16); },
+      ring() { pair(425, 480, 0, 0.32, 0.24); pair(425, 480, 0.48, 0.32, 0.24); },
+      ringChord() { [0, 0.05, 0.1].forEach((d) => pair(425, 480, d, 0.3, 0.14)); },
+      busy() { [0, 0.5, 1].forEach((d) => pair(425, 400, d, 0.3, 0.24)); },
+      connect() { tone(523.25, 0, 0.12, "triangle", 0.3); tone(783.99, 0.12, 0.22, "triangle", 0.3); },
+      fail() { tone(220, 0, 0.2, "sawtooth", 0.18); tone(180, 0.22, 0.28, "sawtooth", 0.16); },
+      transfer() { sweep(320, 960, 0, 0.3, 0.26); },
+      notify() { tone(880, 0, 0.08, "sine", 0.2); tone(1174, 0.1, 0.12, "sine", 0.2); },
+      startHold() {
+        if (!ensure() || holdTimer) return;
+        const m = [392, 523.25, 587.33, 523.25, 659.25, 587.33, 493.88, 440];
+        let i = 0;
+        const step = () => { tone(m[i % m.length], 0, 0.32, "triangle", 0.12); i++; };
+        step(); holdTimer = setInterval(step, 380);
+      },
+      stopHold() { if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } },
+      cue(text) {
+        const t = (text || "").toLowerCase();
+        if (t.includes("busy") || t.includes("fail") || t.includes("offline")) return this.busy();
+        if (t.includes("hold") || t.includes("music")) return this.startHold();
+        if (t.includes("transfer")) { this.stopHold(); return this.transfer(); }
+        if (t.includes("ring") || t.includes("mobile") || t.includes("app")) { this.stopHold(); return this.ring(); }
+        if (t.includes("ready") || t.includes("registered") || t.includes("connected") || t.includes("resume")) { this.stopHold(); return this.connect(); }
+        if (t.includes("customer") || t.includes("employee")) return this.dial();
+        return this.blip();
+      },
+    };
+  })();
+
+  const soundBtn = $("#soundBtn");
+  function paintSound() {
+    soundBtn.textContent = Sound.enabled ? "🔊 Sound on" : "🔇 Sound off";
+    soundBtn.setAttribute("aria-pressed", String(Sound.enabled));
+  }
+  paintSound();
+  soundBtn.addEventListener("click", () => {
+    const on = Sound.toggle();
+    paintSound();
+    if (on) Sound.blip();
+  });
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => Sound.unlock(), { once: true }));
+
+  async function playFlow(steps, delay) {
+    Sound.stopHold();
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      Sound.cue(step.textContent);
+      await sleep(delay || 620);
+    }
+    Sound.stopHold();
+  }
+
+  /* Theme / nav */
+  $("#themeBtn").addEventListener("click", () => {
+    const h = document.documentElement;
+    h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  const sidebar = $("#sidebar");
+  $("#menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+  $$("#sideNav a").forEach((a) => a.addEventListener("click", () => {
+    Sound.stopHold();
+    $$("#sideNav a").forEach((x) => x.classList.remove("active"));
+    a.classList.add("active");
+    sidebar.classList.remove("open");
+  }));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Sound.stopHold(); });
+
+  /* Overview */
+  async function animateOverview() {
+    const steps = $$("#overviewFlow .flow-step");
+    const status = $("#overviewStatus");
+    status.textContent = "Call travelling…"; status.className = "chip warn";
+    await playFlow(steps, 650);
+    steps[steps.length - 1].classList.add("ringing");
+    Sound.ring();
+    await sleep(900);
+    Sound.connect();
+    steps[steps.length - 1].classList.remove("ringing");
+    steps[steps.length - 1].classList.add("ok");
+    status.textContent = "Employee answered on CloudTalk"; status.className = "chip ok";
+  }
+  $("#animOverview").addEventListener("click", animateOverview);
+  $("#demoBtn").addEventListener("click", () => {
+    document.getElementById("overview").scrollIntoView({ behavior: "smooth" });
+    animateOverview();
+  });
+
+  /* Add user */
+  $("#animAddUser").addEventListener("click", async () => {
+    const steps = $$("#addUserFlow .flow-step");
+    const status = $("#addUserStatus");
+    const explain = $("#addUserExplain");
+    status.textContent = "Provisioning…"; status.className = "chip warn";
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      explain.textContent = step.dataset.explain || step.textContent;
+      Sound.blip();
+      await sleep(700);
+    }
+    Sound.connect();
+    status.textContent = "Extension registered"; status.className = "chip ok";
+  });
+
+  /* Login fields */
+  const fieldHelp = {
+    username: ["Username", "Login identity provided by the administrator. Often the portal user or email.", "Usually from admin"],
+    password: ["Password", "Secret set or reset by admin. Change after first login if shared.", "Usually from admin"],
+    extension: ["Extension", "Internal number (e.g. 101) that represents the office landline / user.", "Usually from admin"],
+    server: ["Server Address", "Cloud PBX host the app registers to. May be auto-filled after QR / SSO.", "Usually from admin"],
+    domain: ["Domain", "SIP / tenant domain for the company on CloudTalk.", "Usually from admin"],
+    sip: ["SIP ID", "Full SIP address for the extension when manual SIP config is used.", "If applicable"],
+    auth: ["Authentication ID", "Auth username for SIP REGISTER — sometimes different from extension.", "If applicable"],
+    display: ["Display Name", "Name shown to other users / on caller ID policies.", "Admin or user"],
+    company: ["Company", "Organisation label for multi-tenant or display purposes.", "Usually from admin"],
+  };
+  $$("#loginPhone .field-row").forEach((row) => {
+    row.addEventListener("click", () => {
+      Sound.blip();
+      $$("#loginPhone .field-row").forEach((r) => r.classList.remove("active"));
+      row.classList.add("active");
+      const [t, d, tag] = fieldHelp[row.dataset.field];
+      $("#fieldExplain").innerHTML = `<h4>${t}</h4><p>${d}</p><span class="tag">${tag}</span>`;
+    });
+  });
+  $("#fakeLogin").addEventListener("click", async () => {
+    const status = $("#loginStatus");
+    const dot = $("#loginDot");
+    status.textContent = "Authenticating…"; status.className = "chip warn";
+    Sound.blip(); await sleep(600);
+    status.textContent = "Registering…"; Sound.dial(); await sleep(700);
+    dot.classList.remove("off");
+    $(".phone-status span:last-child", $("#loginPhone")).innerHTML = '<span class="reg-dot"></span> Online';
+    Sound.connect();
+    status.textContent = "Online · Ext 101"; status.className = "chip ok";
+  });
+
+  /* Registration */
+  $("#animReg").addEventListener("click", async () => {
+    const steps = $$("#regFlow .flow-step");
+    steps.forEach((s) => { s.classList.remove("busy"); if (s !== steps[steps.length - 1]) s.classList.remove("ok"); });
+    $("#regStatus").textContent = "Registering…"; $("#regStatus").className = "chip warn";
+    await playFlow(steps, 600);
+    steps[steps.length - 1].classList.add("ok");
+    $("#regStatus").textContent = "Green · Ready"; $("#regStatus").className = "chip ok";
+  });
+  $("#animRegFail").addEventListener("click", async () => {
+    const steps = $$("#regFlow .flow-step");
+    Sound.stopHold();
+    for (let i = 0; i < 3; i++) {
+      steps.forEach((s) => s.classList.remove("lit", "busy", "ok"));
+      steps[i].classList.add("lit");
+      Sound.blip(); await sleep(500);
+    }
+    steps[2].classList.add("busy");
+    Sound.fail();
+    $("#regStatus").textContent = "Failed — check password / network / license"; $("#regStatus").className = "chip busy";
+  });
+
+  /* Incoming scenarios */
+  const inMap = {
+    main: {
+      steps: ["Customer calls Company Main Number", "Cloud PBX", "Extension 101", "Mobile App Rings"],
+      explain: "Main number hits Cloud PBX; dial plan sends the call to Ext 101, which is registered on CloudTalk.",
+    },
+    did: {
+      steps: ["Customer calls Direct Number", "Cloud PBX", "Assigned Extension", "Mobile Rings"],
+      explain: "DID maps straight to the user’s extension — mobile app rings if that extension is registered there.",
+    },
+    remote: {
+      steps: ["Customer calls", "Employee is outside office", "Cloud PBX finds registered app", "Mobile receives call"],
+      explain: "As long as the app is online on Wi‑Fi or mobile data, office calls follow the employee.",
+    },
+  };
+  let currentIn = "main";
+  function renderIn(key) {
+    currentIn = key;
+    const s = inMap[key];
+    $("#inFlow").innerHTML = s.steps.map((t, i) =>
+      `<div class="flow-step">${t}</div>${i < s.steps.length - 1 ? '<div class="flow-arrow">↓</div>' : ""}`
+    ).join("");
+    $("#inExplain").textContent = s.explain;
+  }
+  renderIn("main");
+  $$("#inScenarios .scenario-card").forEach((c) => c.addEventListener("click", () => {
+    Sound.blip();
+    $$("#inScenarios .scenario-card").forEach((x) => x.classList.remove("active"));
+    c.classList.add("active");
+    renderIn(c.dataset.in);
+  }));
+  $("#playIn").addEventListener("click", async () => {
+    await playFlow($$("#inFlow .flow-step"), 700);
+    const last = $$("#inFlow .flow-step").at(-1);
+    last.classList.add("ringing");
+    Sound.ring(); await sleep(800);
+    last.classList.remove("ringing"); last.classList.add("ok");
+    Sound.connect();
+  });
+
+  /* Outgoing */
+  $("#animOut").addEventListener("click", async () => {
+    await playFlow($$("#outFlow .flow-step"), 650);
+    Sound.ring(); await sleep(800); Sound.connect();
+  });
+
+  /* Simultaneous ring */
+  $("#animSimRing").addEventListener("click", async () => {
+    const devices = $$("#simDevices .device");
+    const status = $("#simRingStatus");
+    devices.forEach((d) => d.classList.remove("ringing", "answered", "stopped"));
+    status.textContent = "All devices ringing…"; status.className = "chip warn";
+    devices.forEach((d) => d.classList.add("ringing"));
+    Sound.ringChord();
+    await sleep(1400);
+    devices[1].classList.remove("ringing");
+    devices[1].classList.add("answered");
+    devices[0].classList.remove("ringing"); devices[0].classList.add("stopped");
+    devices[2].classList.remove("ringing"); devices[2].classList.add("stopped");
+    Sound.connect();
+    status.textContent = "Mobile answered — others stopped"; status.className = "chip ok";
+  });
+
+  /* Transfer / Hold */
+  $("#animXfer").addEventListener("click", () => playFlow($$("#xferFlow .flow-step"), 650));
+  $("#animHold").addEventListener("click", async () => {
+    await playFlow($$("#holdFlow .flow-step"), 750);
+    Sound.connect();
+  });
+
+  /* Notifications */
+  const notifs = {
+    incoming: { icon: "📞", title: "Incoming Call", body: "Customer · Main Number · Ext 101", explain: "Push wakes the app so office calls ring even in the background. Keep notifications enabled." },
+    missed: { icon: "✗", title: "Missed Call", body: "02-XXXXXXX · 2 min ago", explain: "Shows who called and when so you can dial back via CloudTalk (office Caller ID)." },
+    vm: { icon: "✉", title: "Voicemail", body: "New message · Ext 101", explain: "Alert when a caller leaves voicemail — open in-app or email if configured." },
+    xfer: { icon: "↗", title: "Transfer", body: "Call from Ext 104 → you", explain: "Another user transferred a live call to your extension on mobile." },
+    rec: { icon: "●", title: "Call Recording", body: "This call may be recorded", explain: "Compliance notice when recording is enabled on the package / queue." },
+  };
+  function showNotif(key) {
+    const n = notifs[key];
+    $("#notifPreview").innerHTML = `<div class="notif"><div class="notif-icon">${n.icon}</div><div><strong>${n.title}</strong><span>${n.body}</span></div></div>`;
+    $("#notifExplain").innerHTML = `<h4>${n.title}</h4><p>${n.explain}</p>`;
+    Sound.notify();
+  }
+  showNotif("incoming");
+  $$("#notifTypes .scenario-card").forEach((c) => c.addEventListener("click", () => {
+    $$("#notifTypes .scenario-card").forEach((x) => x.classList.remove("active"));
+    c.classList.add("active");
+    showNotif(c.dataset.n);
+  }));
+
+  /* Internet */
+  const netLabels = { wifi: "Wi‑Fi · Excellent", "4g": "4G · Good", "5g": "5G · Excellent", vpn: "VPN · Extra latency" };
+  $$("#netCards .scenario-card").forEach((c) => c.addEventListener("click", () => {
+    Sound.blip();
+    $$("#netCards .scenario-card").forEach((x) => x.classList.remove("active"));
+    c.classList.add("active");
+    const bars = $("#signalBars");
+    bars.className = "signal-bars " + (c.dataset.net === "vpn" ? "weak" : "excellent");
+    $("#netStatus").textContent = netLabels[c.dataset.net];
+    $("#netStatus").className = "chip ok";
+  }));
+  $("#animNet").addEventListener("click", async () => {
+    const bars = $("#signalBars");
+    const status = $("#netStatus");
+    bars.className = "signal-bars weak";
+    status.textContent = "Weak signal · delay / robot voice risk"; status.className = "chip warn";
+    Sound.busy(); await sleep(1200);
+    bars.className = "signal-bars offline";
+    status.textContent = "Call dropped — reconnect"; status.className = "chip busy";
+    Sound.fail(); await sleep(900);
+    bars.className = "signal-bars excellent";
+    status.textContent = "Back on Wi‑Fi · Excellent"; status.className = "chip ok";
+    Sound.connect();
+  });
+
+  /* Quality */
+  const quality = {
+    excellent: ["Excellent Internet", 95, "var(--ok)", "Clear voice, low delay. Ideal for Wi‑Fi or strong 5G."],
+    weak: ["Weak Internet", 45, "var(--amber)", "Noticeable delay — talk-over and awkward pauses. Move closer to Wi‑Fi or better coverage."],
+    loss: ["Packet Loss", 28, "var(--rose)", "Choppy / robot voice when packets are lost. Avoid congested hotspots."],
+    drop: ["Call Drops", 8, "var(--rose)", "Connection lost. Softphone must re-register when internet returns."],
+  };
+  $$("#qualityPick .scenario-card").forEach((c) => c.addEventListener("click", () => {
+    Sound.blip();
+    $$("#qualityPick .scenario-card").forEach((x) => x.classList.remove("active"));
+    c.classList.add("active");
+    const [t, w, color, text] = quality[c.dataset.q];
+    $("#qTitle").textContent = t;
+    $("#qFill").style.width = w + "%";
+    $("#qFill").style.background = color;
+    $("#qText").textContent = text;
+    if (c.dataset.q === "drop") Sound.fail();
+    else if (c.dataset.q === "excellent") Sound.connect();
+    else Sound.busy();
+  }));
+
+  /* Features */
+  const features = [
+    ["Business Caller ID", "Outbound shows office / main number, not personal SIM."],
+    ["Extension Dialing", "Call colleagues by short extension (101, 102…)."],
+    ["Call Hold", "Park a live call with music on hold."],
+    ["Transfer", "Blind or attended transfer to another extension."],
+    ["Conference", "Add parties when the package supports it."],
+    ["Voicemail", "Receive and play office voicemail in-app."],
+    ["Call Recording", "Record calls if licensed and policy allows."],
+    ["Presence", "See who is available / busy / DND."],
+    ["Contacts", "Personal and shared contact lists."],
+    ["Call History", "Missed, answered, outbound logs."],
+    ["DND", "Do Not Disturb — silence rings when permitted."],
+    ["Favorites", "Quick-dial key people."],
+    ["Company Directory", "Search company extensions from the app."],
+  ];
+  $("#featureCards").innerHTML = features.map(([t, d]) =>
+    `<div class="info-card"><h4>${t}</h4><p>${d}</p><span class="tag">Package dependent</span></div>`
+  ).join("");
+
+  /* FAQ */
+  const faqs = [
+    ["Can I answer office calls from home?", "Yes — if CloudTalk is registered on Wi‑Fi or mobile data and your extension is online."],
+    ["Can I use WiFi?", "Yes, and it is preferred for call quality."],
+    ["Can I use mobile data?", "Yes (4G/5G). Watch coverage and battery."],
+    ["Will customers see my mobile number?", "No when dialling via CloudTalk — they should see the office / configured business Caller ID."],
+    ["Can I transfer calls?", "Yes if transfer is enabled for your extension / package."],
+    ["Can I make office calls abroad?", "Often yes over internet, subject to company policy, roaming data, and licensing — confirm with admin."],
+    ["Can multiple phones ring?", "Yes with simultaneous ring / multi-device — if the PBX allows it."],
+    ["What happens if I lose internet?", "Registration drops; you cannot place or receive softphone calls until connectivity returns."],
+    ["Can I use two mobiles?", "Only if multi-device registration is allowed and licensed."],
+    ["Can I use a desk phone and mobile together?", "Common setup when the package supports multiple registrations or forking."],
+  ];
+  $("#faqGrid").innerHTML = faqs.map(([q, a]) =>
+    `<div class="faq-card"><h4>${q}</h4><div class="ans">${a}</div></div>`
+  ).join("");
+  $$("#faqGrid .faq-card").forEach((c) => c.addEventListener("click", () => { Sound.blip(); c.classList.toggle("open"); }));
+
+  /* Advantages table */
+  const adv = [
+    ["Mobility", "Fixed to desk", "Anywhere with internet"],
+    ["Remote Work", "Hard without diversion", "Native softphone"],
+    ["Installation", "Hardware + cabling", "App install + login"],
+    ["Maintenance", "Handset / PoE / desk", "App updates + account"],
+    ["Cost", "Handset CapEx", "License / package dependent"],
+    ["Business Caller ID", "Via PBX", "Via PBX (same idea)"],
+    ["Office Extension", "Yes", "Yes — same extension"],
+    ["Call Transfer", "Yes", "Yes (if enabled)"],
+    ["Voicemail", "Yes", "Yes (if enabled)"],
+    ["Flexibility", "Low", "High"],
+  ];
+  $("#advBody").innerHTML = adv.map(([a, b, c]) =>
+    `<tr><td><strong>${a}</strong></td><td>${b}</td><td>${c}</td></tr>`
+  ).join("");
+
+  /* Config flow */
+  $("#animConfig").addEventListener("click", () => playFlow($$("#configFlow .flow-step"), 550));
+
+  /* Simulator */
+  function slog(msg, hot) {
+    const box = $("#simLog");
+    const line = document.createElement("div");
+    line.className = "line" + (hot ? " hot" : "");
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+  let simBusy = false;
+  $("#simReset").addEventListener("click", () => {
+    simBusy = false; Sound.stopHold(); Sound.blip();
+    $("#simStatus").textContent = "Ready"; $("#simStatus").className = "chip";
+    $("#simAppChip").textContent = "Online"; $("#simAppChip").className = "chip ok";
+    $("#simPhones .device").classList.remove("ringing", "answered", "stopped");
+    $("#simLog").innerHTML = '<div class="line">Simulator reset.</div>';
+  });
+  $("#simStart").addEventListener("click", async () => {
+    if (simBusy) return;
+    simBusy = true;
+    Sound.stopHold();
+    const net = $("#simNet").value;
+    const ext = $("#simExt").value;
+    const call = $("#simCall").value;
+    const phone = $("#simPhones .device");
+    const chip = $("#simAppChip");
+    phone.classList.remove("ringing", "answered", "stopped");
+
+    $("#simStatus").textContent = "Running…"; $("#simStatus").className = "chip warn";
+    slog(`Customer dials ${call === "main" ? "Main Number" : call === "direct" ? "Direct Number" : "Extension"}`, true);
+    Sound.dial(); await sleep(500);
+    slog("PSTN → Etisalat Cloud PBX"); Sound.blip(); await sleep(450);
+
+    if (net === "offline") {
+      chip.textContent = "Offline"; chip.className = "chip busy";
+      slog("Internet offline — app cannot register", true);
+      Sound.fail();
+      $("#simStatus").textContent = "Failed · No internet"; $("#simStatus").className = "chip busy";
+      simBusy = false; return;
+    }
+    slog(`Network: ${net === "wifi" ? "Wi‑Fi" : "4G"}`);
+    if (ext === "offline") {
+      chip.textContent = "Offline"; chip.className = "chip busy";
+      slog("Extension offline — not registered on CloudTalk");
+      Sound.fail();
+      $("#simStatus").textContent = "Missed · Ext offline"; $("#simStatus").className = "chip busy";
+      simBusy = false; return;
+    }
+    if (ext === "busy") {
+      chip.textContent = "Busy"; chip.className = "chip busy";
+      slog("Extension busy on another call");
+      Sound.busy(); await sleep(800);
+      slog("Follow busy rules: queue / VM / overflow (PBX config)");
+      $("#simStatus").textContent = "Busy path"; $("#simStatus").className = "chip warn";
+      simBusy = false; return;
+    }
+
+    chip.textContent = "Online"; chip.className = "chip ok";
+    slog("Cloud PBX → CloudTalk Mobile App");
+    phone.classList.add("ringing");
+    Sound.ring(); await sleep(1000);
+    phone.classList.remove("ringing"); phone.classList.add("answered");
+    slog("Employee answered on mobile — Caller ID = office number", true);
+    Sound.connect();
+    $("#simStatus").textContent = "Connected"; $("#simStatus").className = "chip ok";
+    simBusy = false;
+  });
+
+  /* Active nav */
+  const sections = $$("section.block");
+  const navLinks = $$("#sideNav a");
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  sections.forEach((s) => obs.observe(s));
+})();
+  </script>
+</body>
+</html>

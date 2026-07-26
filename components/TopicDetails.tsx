@@ -235,6 +235,11 @@ function Etisalat({
             </ul>
           </div>
         </div>
+        <div className="decision" style={{ marginTop: 12, background: "var(--amber-soft)", borderColor: "rgba(184, 106, 20, 0.3)" }}>
+          <strong style={{ color: "var(--amber)" }}>Trade licence requirement:</strong> This offer cannot be taken on the
+          same company licence as the existing account — a <strong>new trade licence must be provided</strong> to sign up
+          for the plan (applies to both the 3-number and 4-landline options).
+        </div>
       </div>
 
       <div className="panel">
@@ -323,6 +328,13 @@ function Etisalat({
                 <td>—</td>
                 <td colSpan={2} style={{ color: "var(--rose)" }}>
                   <strong>Not available</strong> — cannot keep / migrate current phone numbers onto the new plan
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Trade licence</strong></td>
+                <td>Existing company licence</td>
+                <td colSpan={2} style={{ color: "var(--amber)" }}>
+                  <strong>New licence required</strong> — offer not available on the same company licence (both options)
                 </td>
               </tr>
               <tr>

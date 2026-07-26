@@ -787,13 +787,13 @@
             <p>Extensions: <strong style="color:var(--ink)">101 · 102 · 103 · 104</strong></p>
             <p style="margin-top:8px">Customer only sees one company number. Internal extensions are private unless IVR/DID is added.</p>
           </div>
-          <div class="info-card">
-            <h4>Example 2 · Four direct numbers</h4>
+          <div class="info-card" style="border-color:rgba(52,211,153,0.45);background:var(--ok-dim)">
+            <h4>Example 2 · Four direct numbers · our setup</h4>
             <p>LL1 <span class="num" style="display:inline;font-size:0.9rem">02-1111111</span></p>
             <p>LL2 <span class="num" style="display:inline;font-size:0.9rem">02-2222222</span></p>
             <p>LL3 <span class="num" style="display:inline;font-size:0.9rem">02-3333333</span></p>
             <p>LL4 <span class="num" style="display:inline;font-size:0.9rem">02-4444444</span></p>
-            <p style="margin-top:8px">Each desk can be dialled directly. Needs four DIDs (package/cost dependent).</p>
+            <p style="margin-top:8px">Each desk has its own DID — customers can call any landline directly.</p>
           </div>
           <div class="info-card">
             <h4>Example 3 · Hybrid</h4>
@@ -806,19 +806,20 @@
       <!-- DIRECT -->
       <section class="block glass" id="direct">
         <h3>6 · Direct dial — can customers call Landline 3?</h3>
-        <p class="lead">Three answers, depending on how numbers are provisioned.</p>
+        <p class="lead"><strong style="color:var(--ok)">Yes.</strong> Your plan includes separate DIDs for each landline, so customers can dial Landline 3 directly.</p>
         <div class="cards-4">
-          <div class="info-card">
-            <h4 style="color:var(--ok)">YES</h4>
-            <p>If Landline 3 has a <strong style="color:var(--ink)">Direct DID</strong> (e.g. 02-3333333). Customer dials that number and LL3 rings—no IVR required.</p>
+          <div class="info-card" style="border-color:rgba(52,211,153,0.45);background:var(--ok-dim)">
+            <h4 style="color:var(--ok)">YES — our setup</h4>
+            <p>Each of the 4 landlines has its own <strong style="color:var(--ink)">Direct DID</strong>. Customer dials Landline 3’s number and LL3 rings—no IVR required.</p>
+            <span class="chip ok" style="margin-top:10px;display:inline-flex">Separate DIDs provisioned</span>
           </div>
-          <div class="info-card">
-            <h4 style="color:var(--rose)">NO</h4>
-            <p>If you only have a main number + internal extensions (101–104). Outside callers cannot dial “103” from the PSTN.</p>
+          <div class="info-card" style="opacity:0.72">
+            <h4 style="color:var(--rose)">NO — not our case</h4>
+            <p>Would apply only if you had a main number + internal extensions (101–104) with no public DIDs. Outside callers could not dial “103” from the PSTN.</p>
           </div>
-          <div class="info-card">
-            <h4 style="color:var(--amber)">OPTIONAL</h4>
-            <p>Through <strong style="color:var(--ink)">IVR</strong>: “Press 3 for Support” routes to LL3 without publishing a separate public number.</p>
+          <div class="info-card" style="opacity:0.72">
+            <h4 style="color:var(--amber)">OPTIONAL — extra path</h4>
+            <p>IVR (“Press 3 for Support”) can still route to LL3 as a backup, but with separate DIDs it is not required for direct reach.</p>
           </div>
         </div>
       </section>
@@ -977,7 +978,7 @@
             <select id="simIvr"><option value="no">No</option><option value="yes">Yes</option></select>
           </div>
           <div class="field"><label>Direct Dial</label>
-            <select id="simDid"><option value="hybrid">Hybrid</option><option value="main">Main only</option><option value="all">All DIDs</option></select>
+            <select id="simDid"><option value="all">All DIDs (our setup)</option><option value="hybrid">Hybrid</option><option value="main">Main only</option></select>
           </div>
           <div class="field"><label>Caller ID Mode</label>
             <select id="simCid"><option value="main">Main company number</option><option value="direct">Direct extension</option></select>
@@ -1222,7 +1223,7 @@
     company: { t: "Company", d: "Your office endpoints registered to Cloud Talk—typically 4 landline / softphone users." },
     ll1: { t: "Landline 1 · Ext 101", d: "Often reception or primary line. Can ring first in sequential strategies." },
     ll2: { t: "Landline 2 · Ext 102", d: "Second extension—overflow, sales, or named user." },
-    ll3: { t: "Landline 3 · Ext 103", d: "Third extension. Direct dial only if a DID is assigned or IVR routes here." },
+    ll3: { t: "Landline 3 · Ext 103", d: "Third extension with its own Direct DID — customers can dial this landline directly." },
     ll4: { t: "Landline 4 · Ext 104", d: "Fourth extension—support, accounts, or backup reception." },
   };
   $$("#overviewTopo .node").forEach((n) => {

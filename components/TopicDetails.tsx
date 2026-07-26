@@ -89,8 +89,42 @@ function Etisalat({
   const extra = emails - included;
   const extraCost = extra * 6;
   const current = 1926.55;
-  const promo = 1161.56;
-  const regular = 1548.75;
+
+  /* Option A — 4 landlines (quoted package) */
+  const opt4Excl = 1475;
+  const opt4Regular = 1548.75; // 1475 × 1.05
+  const opt4Promo = 1161.56; // 25% off + VAT
+
+  /* Option B — 3 numbers only (matches current Saqiya 72 DID count) */
+  const opt3Base = 1245;
+  const opt3Add = 110;
+  const opt3Excl = opt3Base + opt3Add; // 1,355 excl. VAT
+  const opt3Regular = Math.round(opt3Excl * 1.05 * 100) / 100; // 1,422.75
+  const opt3Promo = Math.round(opt3Excl * 0.75 * 1.05 * 100) / 100; // 1,067.06
+
+  const saqiya72Lines = [
+    {
+      number: "02-5515665",
+      raw: "025515665",
+      label: "Delivery post outside",
+      service: "Landline",
+      amount: 196.46,
+    },
+    {
+      number: "02-5511781",
+      raw: "025511781",
+      label: "Reception sales",
+      service: "Landline",
+      amount: 102.59,
+    },
+    {
+      number: "02-5511818",
+      raw: "025511818",
+      label: "Reception sales · Business in a Box",
+      service: "Business in a Box",
+      amount: 1627.5,
+    },
+  ];
 
   return (
     <>
@@ -101,20 +135,240 @@ function Etisalat({
         </div>
         <p>{topic.summary}</p>
         <div className="kv-grid">
-          <div className="kv"><span>Base package</span><strong>AED {money(1475)}</strong></div>
-          <div className="kv"><span>Promo monthly</span><strong>AED {money(promo)}</strong></div>
-          <div className="kv"><span>Regular monthly</span><strong>AED {money(regular)}</strong></div>
-          <div className="kv"><span>Current monthly</span><strong>AED {money(current)}</strong></div>
+          <div className="kv"><span>Current Saqiya 72</span><strong>AED {money(current)}</strong></div>
+          <div className="kv"><span>Option · 3 numbers</span><strong>AED {money(opt3Excl)} excl.</strong></div>
+          <div className="kv"><span>Option · 4 landlines</span><strong>AED {money(opt4Excl)} excl.</strong></div>
+          <div className="kv"><span>Extra mailboxes</span><strong>AED {money(extraCost)}/mo</strong></div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Current plan — Saqiya 72 only</h3>
+        <p>
+          From the current Etisalat bill. Only <strong style={{ color: "var(--ink)" }}>Saqiya 72</strong> lines
+          are included below (Saqiya 20 numbers are excluded from this migration comparison).
+        </p>
+        <div className="kv-grid">
+          <div className="kv"><span>Phone numbers</span><strong>3 DIDs</strong></div>
+          <div className="kv"><span>Landlines on bill</span><strong>2 + BIAB</strong></div>
+          <div className="kv"><span>Business in a Box</span><strong>AED {money(1627.5)}</strong></div>
+          <div className="kv"><span>Monthly total</span><strong>AED {money(current)}</strong></div>
+        </div>
+
+        <h4 style={{ margin: "16px 0 8px", fontSize: "0.95rem" }}>Phone numbers &amp; billing</h4>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Location / use</th>
+                <th>Service</th>
+                <th>AED / month</th>
+              </tr>
+            </thead>
+            <tbody>
+              {saqiya72Lines.map((line) => (
+                <tr key={line.raw}>
+                  <td>
+                    <strong style={{ color: "var(--ink)" }}>{line.number}</strong>
+                    <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{line.raw}</div>
+                  </td>
+                  <td>{line.label}</td>
+                  <td>{line.service}</td>
+                  <td className="num">{money(line.amount)}</td>
+                </tr>
+              ))}
+              <tr className="highlight">
+                <td colSpan={3}>
+                  <strong>Saqiya 72 total (incl. VAT as billed)</strong>
+                </td>
+                <td className="num">{money(current)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style={{ margin: "16px 0 8px", fontSize: "0.95rem" }}>What Saqiya 72 has today</h4>
+        <div className="feature-grid">
+          <div className="feature">
+            <strong>3 direct numbers</strong>
+            02-5515665 · 02-5511781 · 02-5511818
+          </div>
+          <div className="feature">
+            <strong>Business in a Box</strong>
+            Bundled on 02-5511818 — telephony + related services (AED 1,627.50)
+          </div>
+          <div className="feature">
+            <strong>2 standalone landlines</strong>
+            Delivery post + reception sales lines billed separately
+          </div>
+          <div className="feature">
+            <strong>Email (domain-wide)</strong>
+            alsaqiauae.ae — 13 mailboxes used / 20 allocated · migratable with same IDs
+          </div>
+        </div>
+        <p style={{ fontSize: "0.85rem", marginTop: 10 }}>
+          Note: Separate Internet &amp; Data account <strong style={{ color: "var(--ink)" }}>943424532101</strong> (AED 761.25)
+          appears on the full bill but is not counted in the AED 1,926.55 Saqiya 72 telephony / BIAB total used for this comparison.
+          Saqiya 20 lines (02-5553157, 02-5512554, 02-5512564) stay out of scope.
+        </p>
+      </div>
+
+      <div className="panel">
+        <h3>Migration rules — important</h3>
+        <div className="compare-cols">
+          <div className="compare-col" style={{ borderColor: "rgba(194, 59, 59, 0.35)", background: "var(--rose-soft)" }}>
+            <h4>Phone numbers — cannot migrate</h4>
+            <ul>
+              <li><strong>No number porting / migration</strong> on this change</li>
+              <li>Current DIDs (02-5515665, 02-5511781, 02-5511818) stay on the old plan until cancelled — they do <strong>not</strong> move to Cloud Talk</li>
+              <li>New plan issues <strong>new</strong> landline numbers (3 or 4 depending on option)</li>
+              <li>Update stationery, Google/maps, WhatsApp Business, suppliers, and customer contacts with the new numbers</li>
+            </ul>
+          </div>
+          <div className="compare-col winner">
+            <h4>Emails — migratable (same IDs)</h4>
+            <ul>
+              <li>Mailbox addresses on <strong>alsaqiauae.ae</strong> can move with the <strong>same email IDs</strong></li>
+              <li>Users keep the same login addresses (e.g. name@alsaqiauae.ae)</li>
+              <li>Still only <strong>4 licenses included</strong> — keep paying AED 6.00 for each mailbox beyond 4, or reduce mailbox count</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>New plan options — 3 numbers vs 4 landlines</h3>
+        <p>
+          Saqiya 72 uses <strong style={{ color: "var(--ink)" }}>3 DIDs today</strong>.
+          Choose 3 or 4 <em>new</em> numbers on Cloud Talk — existing numbers are not carried over.
+        </p>
+        <div className="compare-cols">
+          <div className="compare-col winner">
+            <h4>Option A · 3 new numbers</h4>
+            <div className="price">AED {money(opt3Excl)} <span style={{ fontSize: "0.85rem", fontWeight: 500 }}>excl. VAT</span></div>
+            <ul>
+              <li>Plan AED {money(opt3Base)} + AED {money(opt3Add)} = <strong>AED {money(opt3Excl)}</strong> excl. tax</li>
+              <li>With 5% VAT: <strong>AED {money(opt3Regular)}</strong> / month</li>
+              <li>Promo @ 25% off: ~AED {money(opt3Promo)} incl. VAT</li>
+              <li>Same count as today (3 lines) — new numbers, not the old DIDs</li>
+              <li>Confirm with e&amp; that Cloud Talk / fiber / licenses still apply at this rate</li>
+            </ul>
+          </div>
+          <div className="compare-col">
+            <h4>Option B · 4 new landlines</h4>
+            <div className="price">AED {money(opt4Excl)} <span style={{ fontSize: "0.85rem", fontWeight: 500 }}>excl. VAT</span></div>
+            <ul>
+              <li>Quoted Kiosk / Cloud Talk package</li>
+              <li>With 5% VAT: <strong>AED {money(opt4Regular)}</strong> / month</li>
+              <li>Promo @ 25% off: AED {money(opt4Promo)} incl. VAT</li>
+              <li>4 new landlines · 400 Mbps · 4 MS licenses · Cloud Talk · 2 devices</li>
+              <li>One extra line vs today’s 3 numbers</li>
+            </ul>
+          </div>
+        </div>
+        <div className="decision" style={{ marginTop: 12 }}>
+          <strong>Recommendation for Saqiya 72:</strong> Option A (3 new numbers) matches today’s line count
+          (AED {money(opt3Excl)} excl. VAT / AED {money(opt3Regular)} incl. VAT) and still saves vs current AED {money(current)}.
+          Take Option B if you want a 4th line or the full quoted feature set at AED {money(opt4Excl)}.
+          Plan communications for the number change — old DIDs will not transfer.
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Current vs new options — Saqiya 72</h3>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Current (Saqiya 72)</th>
+                <th>Option A · 3 numbers</th>
+                <th>Option B · 4 landlines</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Monthly excl. VAT</strong></td>
+                <td className="num">— (billed incl. VAT)</td>
+                <td className="num">{money(opt3Base)} + {money(opt3Add)} = {money(opt3Excl)}</td>
+                <td className="num">{money(opt4Excl)}</td>
+              </tr>
+              <tr>
+                <td><strong>Monthly incl. VAT</strong></td>
+                <td className="num">{money(current)}</td>
+                <td className="num">{money(opt3Regular)}</td>
+                <td className="num">{money(opt4Regular)}</td>
+              </tr>
+              <tr>
+                <td><strong>Promo month (incl. VAT)</strong></td>
+                <td className="num">—</td>
+                <td className="num">~{money(opt3Promo)}</td>
+                <td className="num">{money(opt4Promo)}</td>
+              </tr>
+              <tr>
+                <td><strong>Saving vs current (regular)</strong></td>
+                <td className="num">—</td>
+                <td className="num save">{money(current - opt3Regular)}</td>
+                <td className="num save">{money(current - opt4Regular)}</td>
+              </tr>
+              <tr>
+                <td><strong>Phone numbers</strong></td>
+                <td>3 DIDs today<br />02-5515665<br />02-5511781<br />02-5511818</td>
+                <td>3 <strong>new</strong> numbers<br /><span style={{ color: "var(--rose)" }}>Old DIDs not migrated</span></td>
+                <td>4 <strong>new</strong> landlines<br /><span style={{ color: "var(--rose)" }}>Old DIDs not migrated</span></td>
+              </tr>
+              <tr>
+                <td><strong>Number porting</strong></td>
+                <td>—</td>
+                <td colSpan={2} style={{ color: "var(--rose)" }}>
+                  <strong>Not available</strong> — cannot keep / migrate current phone numbers onto the new plan
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Telephony</strong></td>
+                <td>Legacy landlines + Business in a Box</td>
+                <td>Cloud Talk / Cloud PBX (confirm package)</td>
+                <td>Cloud Talk / Cloud PBX (quoted)</td>
+              </tr>
+              <tr>
+                <td><strong>Internet</strong></td>
+                <td>BIAB / separate data on bill</td>
+                <td>Confirm fiber inclusion at AED {money(opt3Excl)}</td>
+                <td>400 Mbps fiber included</td>
+              </tr>
+              <tr>
+                <td><strong>Microsoft / mailboxes</strong></td>
+                <td>13 in use (org-wide)</td>
+                <td colSpan={2}>
+                  Migratable with the <strong>same email IDs</strong> on alsaqiauae.ae.
+                  4 licenses included · extras AED 6.00 each (AED {money(extraCost)}/mo if keep 13)
+                </td>
+              </tr>
+              <tr className="highlight">
+                <td><strong>Best fit</strong></td>
+                <td colSpan={3}>
+                  Option A if you only need 3 new lines (same count as today).
+                  Option B if you want 4 new lines / full quoted bundle.
+                  Budget for republishing new phone numbers; emails keep the same addresses.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <div className="panel">
         <h3>What the new plan includes</h3>
+        <p style={{ fontSize: "0.9rem" }}>
+          Quoted feature set for the <strong style={{ color: "var(--ink)" }}>4-landline</strong> package.
+          For the <strong style={{ color: "var(--ink)" }}>3-number</strong> option (AED {money(opt3Excl)} excl. VAT), confirm with e&amp; which of these still apply.
+        </p>
         <div className="feature-grid">
           <div className="feature"><strong>400 Mbps</strong>Fiber internet</div>
           <a className="feature feature-link" href="/cloud-pbx.html">
-            <strong>4 Landlines</strong>
-            100 flexi mins each + devices
+            <strong>3 or 4 Landlines</strong>
+            Option A: 3 numbers · Option B: 4 landlines
             <span className="feature-cta">Open Cloud PBX guide →</span>
           </a>
           <div className="feature"><strong>4 MS Licenses</strong>Mailboxes in plan</div>
@@ -132,49 +386,69 @@ function Etisalat({
         <h3>Email / Microsoft license gap</h3>
         <p>
           Admin panel for <strong style={{ color: "var(--ink)" }}>alsaqiauae.ae</strong> shows{" "}
-          <strong style={{ color: "var(--ink)" }}>13 mailboxes in use</strong>. New plan covers only 4.
+          <strong style={{ color: "var(--ink)" }}>13 mailboxes in use</strong> (20 allocated). New plan covers only 4.
+          Mailboxes <strong style={{ color: "var(--ink)" }}>can migrate with the same email IDs</strong> — only the license count / billing changes.
         </p>
         <div className="kv-grid">
           <div className="kv"><span>Emails in use</span><strong>{emails}</strong></div>
           <div className="kv"><span>Included</span><strong>{included}</strong></div>
           <div className="kv"><span>Extra mailboxes</span><strong>{extra}</strong></div>
           <div className="kv"><span>Extra monthly</span><strong>AED {money(extraCost)}</strong></div>
-          <div className="kv"><span>Promo + extras</span><strong>AED {money(promo + extraCost)}</strong></div>
-          <div className="kv"><span>Regular + extras</span><strong>AED {money(regular + extraCost)}</strong></div>
+          <div className="kv"><span>3-num + extras (VAT)</span><strong>AED {money(opt3Regular + extraCost)}</strong></div>
+          <div className="kv"><span>4-line + extras (VAT)</span><strong>AED {money(opt4Regular + extraCost)}</strong></div>
+        </div>
+        <div className="decision" style={{ marginTop: 12 }}>
+          <strong>Email migration:</strong> Keep the same addresses (same IDs) on alsaqiauae.ae.
+          Unlike phone numbers, mailboxes do not need new identities — plan only for the 4-license cap and AED 6 extras.
         </div>
       </div>
 
       <div className="panel">
-        <h3>Savings (base plan)</h3>
+        <h3>Savings vs current Saqiya 72</h3>
         <div className="table-wrap">
           <table className="data">
             <thead>
-              <tr><th>Scenario</th><th>Current</th><th>New</th><th>Saving</th></tr>
+              <tr>
+                <th>Scenario</th>
+                <th>Current</th>
+                <th>Option A · 3 numbers</th>
+                <th>Saving A</th>
+                <th>Option B · 4 landlines</th>
+                <th>Saving B</th>
+              </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Regular month</td>
+                <td>Regular month (incl. VAT)</td>
                 <td className="num">{money(current)}</td>
-                <td className="num">{money(regular)}</td>
-                <td className="num save">{money(377.8)}</td>
+                <td className="num">{money(opt3Regular)}</td>
+                <td className="num save">{money(current - opt3Regular)}</td>
+                <td className="num">{money(opt4Regular)}</td>
+                <td className="num save">{money(current - opt4Regular)}</td>
               </tr>
               <tr>
-                <td>Promo month</td>
+                <td>Promo month (~25% off)</td>
                 <td className="num">{money(current)}</td>
-                <td className="num">{money(promo)}</td>
-                <td className="num save">{money(764.99)}</td>
+                <td className="num">{money(opt3Promo)}</td>
+                <td className="num save">{money(current - opt3Promo)}</td>
+                <td className="num">{money(opt4Promo)}</td>
+                <td className="num save">{money(current - opt4Promo)}</td>
               </tr>
               <tr className="highlight">
-                <td>Year 1 total</td>
-                <td className="num">23,118.60</td>
-                <td className="num">15,940.80</td>
-                <td className="num save">9,179.86</td>
+                <td>Excl. VAT (quoted)</td>
+                <td className="num">—</td>
+                <td className="num">{money(opt3Excl)}</td>
+                <td className="num">1,245 + 110</td>
+                <td className="num">{money(opt4Excl)}</td>
+                <td className="num">Quoted package</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p style={{ fontSize: "0.85rem" }}>
-          Months 2 &amp; 4 fully discounted; months 1,3,5,6 at 25% off; months 7–12 regular. Extra mailbox fees are additive.
+          Option A figures: AED {money(opt3Base)} + AED {money(opt3Add)} = AED {money(opt3Excl)} without tax;
+          VAT line uses × 1.05. Promo for Option A estimated with the same 25% rule as Option B — confirm with e&amp;.
+          Extra mailbox fees (AED {money(extraCost)}/mo) are additive on both options. Year-1 promo calendar (free months 2 &amp; 4, etc.) apply as per the written quote.
         </p>
       </div>
 

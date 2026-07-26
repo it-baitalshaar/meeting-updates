@@ -252,7 +252,7 @@ function Etisalat({
               <li>With 5% VAT: <strong>AED {money(opt3Regular)}</strong> / month</li>
               <li>Promo @ 25% off: ~AED {money(opt3Promo)} incl. VAT</li>
               <li>Same count as today (3 lines) — new numbers, not the old DIDs</li>
-              <li>Confirm with e&amp; that Cloud Talk / fiber / licenses still apply at this rate</li>
+              <li>Same features as Option B: Cloud Talk, fiber, licenses, devices, domain.ae</li>
             </ul>
           </div>
           <div className="compare-col">
@@ -262,15 +262,15 @@ function Etisalat({
               <li>Quoted Kiosk / Cloud Talk package</li>
               <li>With 5% VAT: <strong>AED {money(opt4Regular)}</strong> / month</li>
               <li>Promo @ 25% off: AED {money(opt4Promo)} incl. VAT</li>
-              <li>4 new landlines · 400 Mbps · 4 MS licenses · Cloud Talk · 2 devices</li>
-              <li>One extra line vs today’s 3 numbers</li>
+              <li>4 new landlines · same inclusions as Option A + one extra line</li>
+              <li>400 Mbps · 4 MS licenses · Cloud Talk · 2 devices · domain.ae</li>
             </ul>
           </div>
         </div>
         <div className="decision" style={{ marginTop: 12 }}>
           <strong>Recommendation for Saqiya 72:</strong> Option A (3 new numbers) matches today’s line count
           (AED {money(opt3Excl)} excl. VAT / AED {money(opt3Regular)} incl. VAT) and still saves vs current AED {money(current)}.
-          Take Option B if you want a 4th line or the full quoted feature set at AED {money(opt4Excl)}.
+          Both options include the <strong>same package features</strong> (fiber, Cloud Talk, MS licenses, devices, domain.ae) — difference is 3 vs 4 new landlines only.
           Plan communications for the number change — old DIDs will not transfer.
         </div>
       </div>
@@ -328,28 +328,32 @@ function Etisalat({
               <tr>
                 <td><strong>Telephony</strong></td>
                 <td>Legacy landlines + Business in a Box</td>
-                <td>Cloud Talk / Cloud PBX (confirm package)</td>
-                <td>Cloud Talk / Cloud PBX (quoted)</td>
+                <td colSpan={2}>Cloud Talk / Cloud PBX — same on both options</td>
               </tr>
               <tr>
                 <td><strong>Internet</strong></td>
                 <td>BIAB / separate data on bill</td>
-                <td>Confirm fiber inclusion at AED {money(opt3Excl)}</td>
-                <td>400 Mbps fiber included</td>
+                <td colSpan={2}>400 Mbps fiber included — same on both options</td>
+              </tr>
+              <tr>
+                <td><strong>Domain</strong></td>
+                <td>—</td>
+                <td colSpan={2}><strong>domain.ae included</strong> — same on both options</td>
               </tr>
               <tr>
                 <td><strong>Microsoft / mailboxes</strong></td>
                 <td>13 in use (org-wide)</td>
                 <td colSpan={2}>
                   Migratable with the <strong>same email IDs</strong> on alsaqiauae.ae.
-                  4 licenses included · extras AED 6.00 each (AED {money(extraCost)}/mo if keep 13)
+                  4 licenses included · extras AED 6.00 each (AED {money(extraCost)}/mo if keep 13) — same on both options
                 </td>
               </tr>
               <tr className="highlight">
                 <td><strong>Best fit</strong></td>
                 <td colSpan={3}>
                   Option A if you only need 3 new lines (same count as today).
-                  Option B if you want 4 new lines / full quoted bundle.
+                  Option B if you want 4 new lines.
+                  Features (fiber, Cloud Talk, licenses, devices, domain.ae) are the same — only landline count and price differ.
                   Budget for republishing new phone numbers; emails keep the same addresses.
                 </td>
               </tr>
@@ -361,8 +365,8 @@ function Etisalat({
       <div className="panel">
         <h3>What the new plan includes</h3>
         <p style={{ fontSize: "0.9rem" }}>
-          Quoted feature set for the <strong style={{ color: "var(--ink)" }}>4-landline</strong> package.
-          For the <strong style={{ color: "var(--ink)" }}>3-number</strong> option (AED {money(opt3Excl)} excl. VAT), confirm with e&amp; which of these still apply.
+          Same feature set for <strong style={{ color: "var(--ink)" }}>both</strong> Option A (3 numbers · AED {money(opt3Excl)} excl. VAT)
+          and Option B (4 landlines · AED {money(opt4Excl)} excl. VAT). Only the landline count and monthly price differ.
         </p>
         <div className="feature-grid">
           <div className="feature"><strong>400 Mbps</strong>Fiber internet</div>
@@ -378,6 +382,7 @@ function Etisalat({
             <span className="feature-cta">Open CloudTalk mobile guide →</span>
           </a>
           <div className="feature"><strong>2 Free Devices</strong>Mobile / tablet / signage / AP</div>
+          <div className="feature"><strong>domain.ae</strong>Included on both options</div>
           <div className="feature"><strong>25% Off</strong>First 6 months</div>
         </div>
       </div>
@@ -447,8 +452,9 @@ function Etisalat({
         </div>
         <p style={{ fontSize: "0.85rem" }}>
           Option A figures: AED {money(opt3Base)} + AED {money(opt3Add)} = AED {money(opt3Excl)} without tax;
-          VAT line uses × 1.05. Promo for Option A estimated with the same 25% rule as Option B — confirm with e&amp;.
+          VAT line uses × 1.05. Promo for Option A uses the same 25% rule as Option B.
           Extra mailbox fees (AED {money(extraCost)}/mo) are additive on both options. Year-1 promo calendar (free months 2 &amp; 4, etc.) apply as per the written quote.
+          Package features (including domain.ae) are the same on both options.
         </p>
       </div>
 

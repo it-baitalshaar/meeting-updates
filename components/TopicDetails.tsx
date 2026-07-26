@@ -51,6 +51,7 @@ export function TopicDetails({
 }) {
   if (!topic) return <div className="panel"><p>Issue not found.</p></div>;
   if (topicId === "etisalat") return <Etisalat topic={topic} updates={updates} />;
+  if (topicId === "saqiya-20") return <Saqiya20 topic={topic} updates={updates} />;
   if (topicId === "router") return <Router topic={topic} updates={updates} />;
   if (topicId === "server") return <Server topic={topic} updates={updates} />;
   if (topicId === "erp") return <Erp topic={topic} updates={updates} />;
@@ -467,6 +468,426 @@ function Etisalat({
           VAT line uses × 1.05. Promo for Option A uses the same 25% rule as Option B.
           Extra mailbox fees (AED {money(extraCost)}/mo) are additive on both options. Year-1 promo calendar (free months 2 &amp; 4, etc.) apply as per the written quote.
           Package features (including domain.ae) are the same on both options.
+        </p>
+      </div>
+
+      <Timeline updates={updates} />
+    </>
+  );
+}
+
+function Saqiya20({
+  topic,
+  updates,
+}: {
+  topic: Topic;
+  updates: MeetingUpdate[];
+}) {
+  /* Current Saqiya 20 from Etisalat bill */
+  const lines = [
+    {
+      number: "02-5553157",
+      raw: "025553157",
+      label: "Office — first floor",
+      amount: 99.75,
+    },
+    {
+      number: "02-5512554",
+      raw: "025512554",
+      label: "Reception sales",
+      amount: 204.75,
+    },
+    {
+      number: "02-5512564",
+      raw: "025512564",
+      label: "Reception sales",
+      amount: 111.09,
+    },
+  ];
+  const landlineTotal = 415.59;
+  const internet = 761.25; // ~AED 760 on bill account 943424532101
+  const currentTotal = landlineTotal + internet; // 1,176.84
+
+  /* Option 1 — Du Business Starter (Telbiz flyer) */
+  const duPromoExcl = 279;
+  const duRegularExcl = 399;
+  const duPromoVat = Math.round(duPromoExcl * 1.05 * 100) / 100; // 292.95
+  const duRegularVat = Math.round(duRegularExcl * 1.05 * 100) / 100; // 418.95
+
+  /* Option 1b — Du Starter Ultra (2 landlines, 5G up to 200 Mbps) */
+  const ultra24 = 499; // 24-month contract (was 799)
+  const ultra24Promo = 299; // 40% off first 3 months
+  const ultra12 = 549; // 12-month contract (was 899)
+  const ultra12Promo = 329;
+  const ultra24Vat = Math.round(ultra24 * 1.05 * 100) / 100; // 523.95
+  const ultra24PromoVat = Math.round(ultra24Promo * 1.05 * 100) / 100; // 313.95
+
+  /* Option 2 — Etisalat: 840 + 110 per extra landline (assume base includes 1 line) */
+  const etiBase = 840;
+  const etiExtraEach = 110;
+  const etiLineCount = 3;
+  const etiExtras = Math.max(0, etiLineCount - 1); // 2 extras if 1 included
+  const etiExcl = etiBase + etiExtras * etiExtraEach; // 1,060
+  const etiVat = Math.round(etiExcl * 1.05 * 100) / 100; // 1,113.00
+  const etiAllExtraExcl = etiBase + etiLineCount * etiExtraEach; // 1,170 if every line is +110
+
+  return (
+    <>
+      <div className="panel">
+        <div className="topic-card-head">
+          <h3>{topic.icon} {topic.title}</h3>
+          <Badge status={topic.status} label={topic.statusLabel} />
+        </div>
+        <p>{topic.summary}</p>
+        <div className="kv-grid">
+          <div className="kv"><span>Current total (est.)</span><strong>AED {money(currentTotal)}</strong></div>
+          <div className="kv"><span>Du Starter excl. VAT</span><strong>AED {money(duPromoExcl)}</strong></div>
+          <div className="kv"><span>Du Ultra 24-mo excl.</span><strong>AED {money(ultra24)}</strong></div>
+          <div className="kv"><span>Etisalat 3-line excl.</span><strong>AED {money(etiExcl)}</strong></div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Current plan — Saqiya 20 only</h3>
+        <p>
+          From the current Etisalat bill (green / Saqiya 20 lines). Internet account billed at ~AED 760
+          (<strong style={{ color: "var(--ink)" }}> (AED {money(internet)})</strong>.
+        </p>
+        <div className="kv-grid">
+          <div className="kv"><span>Phone numbers</span><strong>3 DIDs</strong></div>
+          <div className="kv"><span>Landlines total</span><strong>AED {money(landlineTotal)}</strong></div>
+          <div className="kv"><span>Internet &amp; data</span><strong>AED {money(internet)}</strong></div>
+          <div className="kv"><span>Combined monthly</span><strong>AED {money(currentTotal)}</strong></div>
+        </div>
+
+        <h4 style={{ margin: "16px 0 8px", fontSize: "0.95rem" }}>Phone numbers &amp; billing</h4>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Location / use</th>
+                <th>Service</th>
+                <th>AED / month</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line) => (
+                <tr key={line.raw}>
+                  <td>
+                    <strong style={{ color: "var(--ink)" }}>{line.number}</strong>
+                    <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{line.raw}</div>
+                  </td>
+                  <td>{line.label}</td>
+                  <td>Landline</td>
+                  <td className="num">{money(line.amount)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>
+                  <strong style={{ color: "var(--ink)" }}>943424532101</strong>
+                </td>
+                <td>Internet &amp; data (site circuit)</td>
+                <td>Internet</td>
+                <td className="num">{money(internet)}</td>
+              </tr>
+              <tr className="highlight">
+                <td colSpan={3}>
+                  <strong>Saqiya 20 total (landlines + internet, as billed)</strong>
+                </td>
+                <td className="num">{money(currentTotal)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style={{ margin: "16px 0 8px", fontSize: "0.95rem" }}>What Saqiya 20 has today</h4>
+        <div className="feature-grid">
+          <div className="feature">
+            <strong>3 direct numbers</strong>
+            02-5553157 · 02-5512554 · 02-5512564
+          </div>
+          <div className="feature">
+            <strong>Etisalat internet ~AED 760</strong>
+            Account 943424532101 — AED {money(internet)} / month
+          </div>
+          <div className="feature">
+            <strong>Provider</strong>
+            Etisalat (e&amp;) — landlines + internet on current bill
+          </div>
+          <div className="feature">
+            <strong>Out of scope here</strong>
+            Saqiya 72 lines are tracked under Etisalat Migration
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Suggested options</h3>
+        <div className="compare-cols">
+          <div className="compare-col">
+            <h4>Option 1 · Du Business Starter</h4>
+            <div className="price">
+              AED {money(duPromoExcl)}{" "}
+              <span style={{ fontSize: "0.85rem", fontWeight: 500, textDecoration: "line-through", opacity: 0.55 }}>
+                {money(duRegularExcl)}
+              </span>
+              <span style={{ fontSize: "0.85rem", fontWeight: 500 }}> excl. VAT</span>
+            </div>
+            <ul>
+              <li>30% off for 6 months → AED {money(duPromoExcl)} (+5% VAT = AED {money(duPromoVat)})</li>
+              <li>Regular after promo: AED {money(duRegularExcl)} excl. / AED {money(duRegularVat)} incl. VAT</li>
+              <li>Unlimited 5G internet · speed 70–80 Mbps</li>
+              <li>Unlimited landline calls · 250 national minutes</li>
+              <li><strong>1 business landline number</strong> on the flyer</li>
+              <li>Complimentary domain.ae + e-commerce starter kit</li>
+              <li>
+                <strong>Porting from Etisalat (~AED 760): 3 months free</strong> on the Du bill
+              </li>
+              <li><strong>Numbers are portable</strong> — Saqiya 20 DIDs can move to Du</li>
+              <li>Via Telbiz · 971 4 542 2026 · telesales08@telbiz.ae</li>
+            </ul>
+            <div className="decision" style={{ marginTop: 10, background: "var(--amber-soft)", borderColor: "rgba(184, 106, 20, 0.3)" }}>
+              <strong style={{ color: "var(--amber)" }}>Line-count gap:</strong> Starter includes only{" "}
+              <strong>1 landline</strong> vs <strong>3 numbers</strong> today. Porting is confirmed possible —
+              still confirm pricing for the 2nd/3rd ported lines, contract term, and what “3 months free” covers.
+            </div>
+          </div>
+          <div className="compare-col winner">
+            <h4>Option 1b · Du Starter Ultra</h4>
+            <div className="price">
+              AED {money(ultra24)}{" "}
+              <span style={{ fontSize: "0.85rem", fontWeight: 500, textDecoration: "line-through", opacity: 0.55 }}>
+                799
+              </span>
+              <span style={{ fontSize: "0.85rem", fontWeight: 500 }}> 24-month</span>
+            </div>
+            <ul>
+              <li>24-month: AED {money(ultra24)}/mo (was 799) · first 3 months AED {money(ultra24Promo)} (40% off)</li>
+              <li>12-month: AED {money(ultra12)}/mo (was 899) · first 3 months AED {money(ultra12Promo)}</li>
+              <li>5G unlimited internet · speed up to <strong>200 Mbps</strong> + 5G router</li>
+              <li><strong>2 landlines</strong> (desk phone + 250 mins) — closer to today’s 3</li>
+              <li>.ae domain + <strong>5× M365 licenses</strong> + 5× antivirus license</li>
+              <li><strong>Numbers portable</strong> · 3 months free on porting from Etisalat (confirm applies to Ultra)</li>
+            </ul>
+          </div>
+          <div className="compare-col">
+            <h4>Option 2 · Etisalat (840 + extras)</h4>
+            <div className="price">
+              AED {money(etiExcl)}{" "}
+              <span style={{ fontSize: "0.85rem", fontWeight: 500 }}>excl. VAT</span>
+            </div>
+            <ul>
+              <li>Base AED {money(etiBase)} + AED {money(etiExtraEach)} per <strong>extra</strong> landline</li>
+              <li>
+                For 3 lines (1 in base + 2 extras): {money(etiBase)} + 2×{money(etiExtraEach)} ={" "}
+                <strong>AED {money(etiExcl)}</strong> excl. tax
+              </li>
+              <li>With 5% VAT: <strong>AED {money(etiVat)}</strong> / month</li>
+              <li>If every line is charged as extra: AED {money(etiAllExtraExcl)} excl. (confirm with e&amp;)</li>
+              <li>Stays on Etisalat — useful if keeping e&amp; for Saqiya 72 / shared services</li>
+            </ul>
+          </div>
+        </div>
+        <div className="decision" style={{ marginTop: 12 }}>
+          <strong>Porting (Du):</strong> Saqiya 20 <strong>numbers are portable</strong> to Du, and porting the current
+          Etisalat service (~AED 760) earns <strong>3 months free</strong> on the Du bill — then promo / regular rates apply.
+          Ultra’s 2 landlines cover two of the three DIDs; confirm cost to port/keep the third number.
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Current vs options — Saqiya 20</h3>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Current (Etisalat)</th>
+                <th>Option 1 · Du Starter</th>
+                <th>Option 1b · Du Ultra</th>
+                <th>Option 2 · Etisalat 840</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Monthly excl. VAT</strong></td>
+                <td className="num">— (billed incl. VAT)</td>
+                <td className="num">Promo {money(duPromoExcl)} · Reg {money(duRegularExcl)}</td>
+                <td className="num">24-mo {money(ultra24)} · 12-mo {money(ultra12)}</td>
+                <td className="num">{money(etiBase)} + {etiExtras}×{money(etiExtraEach)} = {money(etiExcl)}</td>
+              </tr>
+              <tr>
+                <td><strong>Monthly incl. VAT</strong></td>
+                <td className="num">{money(currentTotal)}</td>
+                <td className="num">Promo {money(duPromoVat)} · Reg {money(duRegularVat)}</td>
+                <td className="num">24-mo {money(ultra24Vat)}</td>
+                <td className="num">{money(etiVat)}</td>
+              </tr>
+              <tr>
+                <td><strong>vs current (regular)</strong></td>
+                <td className="num">—</td>
+                <td className="num save">{money(currentTotal - duRegularVat)}</td>
+                <td className="num save">{money(currentTotal - ultra24Vat)}</td>
+                <td className="num save">{money(currentTotal - etiVat)}</td>
+              </tr>
+              <tr>
+                <td><strong>Number portability</strong></td>
+                <td>—</td>
+                <td colSpan={2} style={{ color: "var(--ok)" }}>
+                  <strong>Confirmed portable</strong> — Saqiya 20 numbers can move to Du
+                </td>
+                <td>Numbers stay on Etisalat</td>
+              </tr>
+              <tr>
+                <td><strong>Porting incentive</strong></td>
+                <td>—</td>
+                <td colSpan={2}>
+                  <strong>3 months free</strong> if porting from Etisalat (~AED 760 internet)
+                </td>
+                <td>Stay on Etisalat — no Du port offer</td>
+              </tr>
+              <tr>
+                <td><strong>Phone numbers</strong></td>
+                <td>
+                  3 DIDs<br />
+                  02-5553157<br />
+                  02-5512554<br />
+                  02-5512564
+                </td>
+                <td>
+                  <strong>1</strong> landline in plan
+                  <div style={{ color: "var(--amber)", fontSize: "0.8rem", marginTop: 4 }}>
+                    2 more lines — pricing TBC
+                  </div>
+                </td>
+                <td>
+                  <strong>2</strong> landlines in plan
+                  <div style={{ color: "var(--amber)", fontSize: "0.8rem", marginTop: 4 }}>
+                    3rd line — pricing TBC
+                  </div>
+                </td>
+                <td>3 landlines at AED {money(etiExcl)} excl. (base + 2 extras)</td>
+              </tr>
+              <tr>
+                <td><strong>Internet</strong></td>
+                <td>Etisalat · AED {money(internet)}</td>
+                <td>Unlimited 5G · 70–80 Mbps</td>
+                <td>Unlimited 5G · up to 200 Mbps + 5G router</td>
+                <td>Confirm speed / type in AED {money(etiBase)} base</td>
+              </tr>
+              <tr>
+                <td><strong>Voice</strong></td>
+                <td>3 billed landlines</td>
+                <td>Unlimited landline calls · 250 national mins</td>
+                <td>2 landlines · desk phone + 250 mins</td>
+                <td>Per landline on Etisalat package</td>
+              </tr>
+              <tr>
+                <td><strong>Extras</strong></td>
+                <td>—</td>
+                <td>domain.ae + e-commerce starter kit</td>
+                <td>.ae domain · 5× M365 licenses · 5× antivirus</td>
+                <td>Confirm domain / devices with e&amp;</td>
+              </tr>
+              <tr>
+                <td><strong>Partner</strong></td>
+                <td>Etisalat</td>
+                <td colSpan={2}>du · via Telbiz Communication</td>
+                <td>Etisalat (e&amp;)</td>
+              </tr>
+              <tr className="highlight">
+                <td><strong>Open points</strong></td>
+                <td colSpan={4}>
+                  Du (portability confirmed): cost for extra lines beyond plan allowance, SLA, contract term (12 vs 24 months on Ultra), and exact 3-month-free terms.
+                  Etisalat 840: confirm whether base includes 1 landline (assumed) or all lines are +AED 110; confirm internet speed in base.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>What the Du plans include (from flyers)</h3>
+        <p style={{ fontSize: "0.9rem" }}>
+          Source: du Business Starter + Starter Ultra flyers via Telbiz Communication.
+          Contact: 971 4 542 2026 · telesales08@telbiz.ae. Numbers are portable; get remaining details in writing before deciding.
+        </p>
+        <h4 style={{ margin: "12px 0 8px", fontSize: "0.95rem" }}>Starter — AED 279 promo / 399 regular</h4>
+        <div className="feature-grid">
+          <div className="feature"><strong>Unlimited 5G</strong>70–80 Mbps</div>
+          <div className="feature"><strong>Unlimited landline calls</strong>On the plan number</div>
+          <div className="feature"><strong>250 national mins</strong>Mobile / national</div>
+          <div className="feature"><strong>1 landline</strong>Business number</div>
+          <div className="feature"><strong>domain.ae</strong>Complimentary + e-commerce kit</div>
+          <div className="feature"><strong>30% off · 6 months</strong>AED 279 vs AED 399</div>
+        </div>
+        <h4 style={{ margin: "16px 0 8px", fontSize: "0.95rem" }}>Starter Ultra — AED 499 (24-mo) / 549 (12-mo)</h4>
+        <div className="feature-grid">
+          <div className="feature"><strong>Unlimited 5G</strong>Speed up to 200 Mbps</div>
+          <div className="feature"><strong>5G Router</strong>Included</div>
+          <div className="feature"><strong>2 Landlines</strong>Desk phone + 250 mins</div>
+          <div className="feature"><strong>.ae Domain</strong>+ 5× M365 licenses</div>
+          <div className="feature"><strong>5× Antivirus</strong>Licenses included</div>
+          <div className="feature"><strong>40% off · 3 months</strong>Pay 299 (24-mo) / 329 (12-mo)</div>
+        </div>
+        <div className="feature-grid" style={{ marginTop: 10 }}>
+          <div className="feature"><strong>Numbers portable</strong>Saqiya 20 DIDs can move to Du</div>
+          <div className="feature"><strong>3 months free</strong>If porting from Etisalat (~AED 760)</div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h3>Savings snapshot (indicative)</h3>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Current</th>
+                <th>Du Starter (reg)</th>
+                <th>Du Ultra 24-mo</th>
+                <th>Etisalat 840 (3 lines)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Month incl. VAT</td>
+                <td className="num">{money(currentTotal)}</td>
+                <td className="num">{money(duRegularVat)}</td>
+                <td className="num">{money(ultra24Vat)}</td>
+                <td className="num">{money(etiVat)}</td>
+              </tr>
+              <tr>
+                <td>Saving vs current</td>
+                <td className="num">—</td>
+                <td className="num save">{money(currentTotal - duRegularVat)}</td>
+                <td className="num save">{money(currentTotal - ultra24Vat)}</td>
+                <td className="num save">{money(currentTotal - etiVat)}</td>
+              </tr>
+              <tr>
+                <td>Promo month incl. VAT</td>
+                <td className="num">—</td>
+                <td className="num">{money(duPromoVat)} (6 mo)</td>
+                <td className="num">{money(ultra24PromoVat)} (3 mo)</td>
+                <td className="num">—</td>
+              </tr>
+              <tr className="highlight">
+                <td>First 3 months (Du port)</td>
+                <td className="num">{money(currentTotal)} × 3</td>
+                <td colSpan={2} className="num save">
+                  AED 0.00 (3 months free) — then promo/regular as contracted
+                </td>
+                <td className="num">{money(etiVat)} × 3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style={{ fontSize: "0.85rem" }}>
+          Du savings assume the plan replaces <em>both</em> internet (~AED 760) and voice for Saqiya 20.
+          Numbers are portable to Du; Starter covers 1 line and Ultra covers 2 — add the confirmed cost for the remaining
+          number(s) once Telbiz replies. Confirm whether the 3-months-free port offer applies to Ultra as well.
         </p>
       </div>
 

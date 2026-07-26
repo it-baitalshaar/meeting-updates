@@ -40,6 +40,20 @@ export const SEED_TOPICS: Topic[] = [
     decisionBy: "",
   },
   {
+    id: "saqiya-20",
+    orgId: "al-saqiya",
+    title: "Saqiya 20 — Telecom Options",
+    short: "Current Etisalat vs Du vs Etisalat 840",
+    status: "review",
+    statusLabel: "Under Review",
+    icon: "📞",
+    sortOrder: 2,
+    summary:
+      "Saqiya 20 connectivity review: current Etisalat internet ~AED 761 + 3 landlines (numbers are portable). Option 1 Du Starter AED 279 promo / Option 1b Du Starter Ultra AED 499 (24-mo, 2 landlines, 200 Mbps) — 3 months free if porting from Etisalat. Option 2 Etisalat AED 840 + AED 110 per extra landline.",
+    decision: "",
+    decisionBy: "",
+  },
+  {
     id: "router",
     orgId: "al-saqiya",
     title: "Router / Network",
@@ -47,7 +61,7 @@ export const SEED_TOPICS: Topic[] = [
     status: "done",
     statusLabel: "Decision Made",
     icon: "🔀",
-    sortOrder: 2,
+    sortOrder: 3,
     summary:
       "Vendor quotes compared. Final path: Linksys Velop WRT Pro 7 (LN6001) or Ruijie EG105G-P-V3 — configure in-house (aged router replacement).",
     decision:
@@ -62,7 +76,7 @@ export const SEED_TOPICS: Topic[] = [
     status: "progress",
     statusLabel: "In Progress",
     icon: "📦",
-    sortOrder: 3,
+    sortOrder: 4,
     summary:
       "145+ requirements across trading, logistics, real estate & construction. Vendor quotes on file; building Our ERP with Cursor AI and tracking coverage vs Odoo CE & ERPNext.",
     decision: "",
@@ -76,7 +90,7 @@ export const SEED_TOPICS: Topic[] = [
     status: "hold",
     statusLabel: "On Hold",
     icon: "🖥️",
-    sortOrder: 4,
+    sortOrder: 5,
     summary:
       "Two server quotes retained (Abu Alsudais / Unity). Decision deferred until router upgrade is settled.",
     decision: "Deferred — decide after router upgrade is complete.",
@@ -90,7 +104,7 @@ export const SEED_TOPICS: Topic[] = [
     status: "blocked",
     statusLabel: "Still Open",
     icon: "🛡️",
-    sortOrder: 5,
+    sortOrder: 6,
     summary:
       "Firewall blocks WhatsApp/email downloads on Sharaf PC and Saqiya 20. Browser email works; WhatsApp still fails even in browser. PDF compressor deployed as interim help.",
     decision: "",
@@ -133,6 +147,20 @@ export const SEED_UPDATES: MeetingUpdate[] = [
     date: "2026-07-19",
     author: "Aamir",
     text: "Received Etisalat Cloud Talk plan (AED 1,475 base). Documented current billing vs promo vs Year-1 savings. Confirmed 13 emails on alsaqiauae.ae vs only 4 Microsoft licenses included.",
+  },
+  {
+    id: "s20-1",
+    topicId: "saqiya-20",
+    date: "2026-07-26",
+    author: "Aamir",
+    text: "Opened Saqiya 20 telecom review. Current Etisalat: internet ~AED 761 + 3 landlines from bill. Option 1: Du Business Starter (AED 279 promo / Telbiz) — 3 months free if porting from Etisalat. Option 2: Etisalat AED 840 + AED 110 per extra landline.",
+  },
+  {
+    id: "s20-2",
+    topicId: "saqiya-20",
+    date: "2026-07-26",
+    author: "Aamir",
+    text: "Confirmed Saqiya 20 numbers ARE portable to Du. Added Du Starter Ultra flyer: AED 499/mo on 24-month contract (was 799) or AED 549 on 12-month, 40% off first 3 months (pay 299/329). Includes 5G up to 200 Mbps, 5G router, 2 landlines (desk phone + 250 mins), .ae domain, 5x M365 licenses, 5x antivirus.",
   },
   {
     id: "r1",

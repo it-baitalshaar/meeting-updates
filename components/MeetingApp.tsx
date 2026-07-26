@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "./Badge";
 import { TopicDetails } from "./TopicDetails";
 import { VoiceRecorder } from "./VoiceRecorder";
+import { VoiceToNotes } from "./VoiceToNotes";
 import type {
   MeetingMeta,
   MeetingUpdate,
@@ -798,7 +799,11 @@ export function MeetingApp() {
               <h3>Add meeting update</h3>
               <button className="btn btn-ghost" type="button" onClick={() => setUpdateOpen(false)}>Close</button>
             </div>
-            <form className="form-grid" onSubmit={submitUpdate}>
+            <form
+              className="form-grid"
+              id="add-update-form"
+              onSubmit={submitUpdate}
+            >
               <div className="form-row">
                 <label className="field">
                   Issue
@@ -842,13 +847,23 @@ export function MeetingApp() {
                   </select>
                 </label>
               </div>
+
+              <VoiceToNotes
+                disabled={saving || aiBusy}
+                onFill={({ text }) => {
+                  setUpdateForm((f) => ({ ...f, text }));
+                  showToast("Voice summary filled into notes");
+                }}
+              />
+
               <label className="field full">
                 Update notes
                 <textarea
                   value={updateForm.text}
                   onChange={(e) => setUpdateForm({ ...updateForm, text: e.target.value })}
-                  placeholder="What was discussed / decided / next step…"
+                  placeholder="What was discussed / decided / next step… (or record voice above)"
                   required
+                  rows={8}
                 />
               </label>
               <div className="actions">
@@ -875,16 +890,23 @@ export function MeetingApp() {
                     }
                   }}
                 >
-                  {aiBusy ? "Summarizing…" : "Summarize with AI"}
+                  {aiBusy ? "Summarizing…" : "Summarize notes with AI"}
                 </button>
-              </div>
-              <div className="actions">
-                <button className="btn btn-primary" type="submit" disabled={saving}>
-                  {saving ? "Saving…" : "Save update"}
-                </button>
-                <button className="btn btn-ghost" type="button" onClick={() => setUpdateOpen(false)}>Cancel</button>
               </div>
             </form>
+            <div className="modal-foot">
+              <button className="btn btn-ghost" type="button" onClick={() => setUpdateOpen(false)}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                type="submit"
+                form="add-update-form"
+                disabled={saving}
+              >
+                {saving ? "Saving…" : "Save update"}
+              </button>
+            </div>
           </div>
         </div>
       )}

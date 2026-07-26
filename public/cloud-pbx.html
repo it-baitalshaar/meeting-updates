@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>e&amp; Cloud PBX — 4 Landlines Interactive Guide</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b1220;
+      --bg2: #111a2e;
+      --panel: rgba(18, 28, 48, 0.72);
+      --panel-solid: #152038;
+      --ink: #e8eef8;
+      --muted: #8b9bb8;
+      --line: rgba(140, 170, 220, 0.16);
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.15);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.15);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --rose: #f87171;
+      --rose-dim: rgba(248, 113, 113, 0.16);
+      --ok: #34d399;
+      --ok-dim: rgba(52, 211, 153, 0.16);
+      --glow: 0 0 24px rgba(45, 212, 191, 0.35);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --font: "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Code", "Consolas", monospace;
+      --sidebar-w: 260px;
+    }
+    [data-theme="light"] {
+      --bg: #eef3f8;
+      --bg2: #e2eaf4;
+      --panel: rgba(255, 255, 255, 0.75);
+      --panel-solid: #ffffff;
+      --ink: #142033;
+      --muted: #5a6b84;
+      --line: rgba(20, 40, 70, 0.12);
+      --teal: #0f766e;
+      --teal-dim: rgba(15, 118, 110, 0.1);
+      --blue: #2563eb;
+      --blue-dim: rgba(37, 99, 235, 0.1);
+      --amber: #b45309;
+      --amber-dim: rgba(180, 83, 9, 0.1);
+      --rose: #dc2626;
+      --rose-dim: rgba(220, 38, 38, 0.1);
+      --ok: #059669;
+      --ok-dim: rgba(5, 150, 105, 0.1);
+      --glow: 0 0 20px rgba(15, 118, 110, 0.2);
+      --shadow: 0 16px 40px rgba(20, 40, 70, 0.1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(45, 212, 191, 0.12), transparent 50%),
+        radial-gradient(700px 400px at 100% 0%, rgba(96, 165, 250, 0.1), transparent 45%),
+        radial-gradient(600px 400px at 50% 100%, rgba(251, 191, 36, 0.06), transparent 40%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: var(--teal); }
+    button, select, input { font: inherit; color: inherit; }
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 22px 14px;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 20;
+    }
+    .brand {
+      padding: 6px 8px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-weight: 800;
+      color: #041018;
+      background: linear-gradient(145deg, var(--teal), var(--blue));
+      margin-bottom: 10px;
+      box-shadow: var(--glow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; }
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+      transition: 0.15s ease;
+    }
+    .nav a:hover, .nav a.active {
+      color: var(--ink);
+      background: var(--teal-dim);
+      border-color: rgba(45, 212, 191, 0.25);
+    }
+    .sidebar-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--teal); box-shadow: var(--glow); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #14b8a6);
+      color: #04201c;
+      border-color: transparent;
+    }
+    .btn-ghost { background: transparent; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+    .main { padding: 28px 32px 80px; max-width: 1180px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .topbar h2 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.03em;
+    }
+    .topbar .meta { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    .note {
+      margin: 0 0 24px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+    section.block {
+      margin-bottom: 36px;
+      scroll-margin-top: 24px;
+    }
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .block h3 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .block .lead { color: var(--muted); margin: 0 0 18px; font-size: 0.92rem; }
+    .topo {
+      position: relative;
+      padding: 20px 10px 10px;
+      min-height: 320px;
+    }
+    .topo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .nodes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+      justify-items: center;
+    }
+    .node {
+      width: min(280px, 90%);
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s ease;
+      position: relative;
+    }
+    .node:hover, .node.selected {
+      border-color: var(--teal);
+      box-shadow: var(--glow);
+      transform: translateY(-2px);
+    }
+    .node .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .node .title { font-weight: 700; margin-top: 4px; }
+    .node .sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .node.pbx { border-color: rgba(45, 212, 191, 0.4); background: linear-gradient(160deg, var(--panel-solid), rgba(45, 212, 191, 0.08)); }
+    .node.busy { border-color: var(--rose); background: var(--rose-dim); box-shadow: 0 0 18px rgba(248, 113, 113, 0.25); }
+    .node.available { border-color: var(--ok); background: var(--ok-dim); }
+    .node.ringing { animation: ringPulse 0.7s ease-in-out infinite; }
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(45, 212, 191, 0); }
+    }
+    .ext-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      max-width: 720px;
+    }
+    .ext-row .node { width: 140px; }
+    .packet {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 16px var(--teal), 0 0 4px #fff;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .packet.active { opacity: 1; transition: left 0.7s ease, top 0.7s ease; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+    .explain-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 18px 0 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--teal-dim);
+      color: var(--teal);
+      border-color: rgba(45, 212, 191, 0.35);
+    }
+    .tab-panel {
+      display: none;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.12);
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+    [data-theme="light"] .tab-panel { background: rgba(255, 255, 255, 0.55); }
+    .tab-panel.active { display: block; }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .scenario-card {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .scenario-card:hover, .scenario-card.active {
+      border-color: var(--teal);
+      box-shadow: var(--glow);
+    }
+    .scenario-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .scenario-card p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      margin: 16px 0;
+    }
+    .flow-step {
+      min-width: 200px;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    .flow-step.lit {
+      border-color: var(--teal);
+      background: var(--teal-dim);
+      box-shadow: var(--glow);
+    }
+    .flow-arrow {
+      color: var(--teal);
+      font-size: 1.2rem;
+      line-height: 1.4;
+      opacity: 0.7;
+    }
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .info-card {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+    }
+    .info-card h4 { margin: 0 0 8px; color: var(--teal); }
+    .info-card p, .info-card ul { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .info-card ul { padding-left: 18px; }
+    .info-card .num {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      color: var(--ink);
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pros, .cons {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+    .pros { background: var(--ok-dim); border: 1px solid rgba(52, 211, 153, 0.25); }
+    .cons { background: var(--rose-dim); border: 1px solid rgba(248, 113, 113, 0.25); }
+    .pros strong, .cons strong { display: block; margin-bottom: 4px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.data th, table.data td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.data th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table.data tr:hover td { background: rgba(45, 212, 191, 0.05); }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .faq-card {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      cursor: pointer;
+    }
+    .faq-card h4 { margin: 0 0 6px; font-size: 0.92rem; }
+    .faq-card .ans {
+      display: none;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .faq-card.open .ans { display: block; }
+    .faq-card.open { border-color: var(--teal); }
+    .ivr-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .ivr-root, .ivr-opt {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .ivr-root { border-color: rgba(96, 165, 250, 0.4); }
+    .ivr-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 700px;
+    }
+    .ivr-opt.active {
+      border-color: var(--teal);
+      background: var(--teal-dim);
+      box-shadow: var(--glow);
+    }
+    .queue-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .caller {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: queuePulse 2s ease-in-out infinite;
+    }
+    .caller:nth-child(2) { animation-delay: 0.3s; }
+    .caller:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes queuePulse {
+      0%, 100% { border-color: var(--line); }
+      50% { border-color: rgba(251, 191, 36, 0.5); box-shadow: 0 0 12px rgba(251, 191, 36, 0.15); }
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel-solid);
+    }
+    .sim-log {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.2);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      max-height: 180px;
+      overflow-y: auto;
+      color: var(--muted);
+    }
+    .sim-log .line { margin: 4px 0; }
+    .sim-log .line.hot { color: var(--teal); }
+    .flowchart {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .flowchart svg {
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+    }
+    .fc-box {
+      fill: var(--panel-solid);
+      stroke: rgba(45, 212, 191, 0.45);
+      stroke-width: 1.5;
+      rx: 10;
+    }
+    .fc-text { fill: var(--ink); font-size: 12px; font-family: var(--font); font-weight: 600; }
+    .fc-muted { fill: var(--muted); font-size: 10px; font-family: var(--font); }
+    .fc-arrow { stroke: var(--teal); stroke-width: 1.8; fill: none; marker-end: url(#arrowHead); }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+    .chip.ok { background: var(--ok-dim); color: var(--ok); border-color: rgba(52, 211, 153, 0.3); }
+    .chip.busy { background: var(--rose-dim); color: var(--rose); border-color: rgba(248, 113, 113, 0.3); }
+    .chip.warn { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 191, 36, 0.3); }
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 40;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      color: #04201c;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .detail-drawer {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: rgba(45, 212, 191, 0.05);
+      font-size: 0.88rem;
+      display: none;
+    }
+    .detail-drawer.show { display: block; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-105%);
+        width: min(280px, 86vw);
+        transition: transform 0.25s ease;
+        box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: grid; place-items: center; }
+      .main { padding: 20px 16px 100px; }
+      .pros-cons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">e&amp;</div>
+        <h1>Cloud PBX Guide</h1>
+        <p>4 landlines · Interactive training</p>
+      </div>
+      <nav class="nav" id="sideNav">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#incoming">Incoming Calls</a>
+        <a href="#hold">Call Hold / Queue</a>
+        <a href="#outgoing">Outgoing Calls</a>
+        <a href="#numbers">Phone Numbers</a>
+        <a href="#direct">Direct Dial</a>
+        <a href="#transfer">Transfers</a>
+        <a href="#ivr">IVR</a>
+        <a href="#queue">Call Queue</a>
+        <a href="#rings">Ring Groups</a>
+        <a href="#pros">Pros &amp; Cons</a>
+        <a href="#faq">FAQ</a>
+        <a href="#best">Best Config</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#flowcharts">Flowcharts</a>
+      </nav>
+      <div class="sidebar-actions">
+        <button class="btn btn-ghost" id="themeBtn" type="button">Toggle light / dark</button>
+        <a class="btn btn-ghost" href="/" style="text-align:center;text-decoration:none;">← Meeting updates</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <span class="badge">Etisalat Cloud Talk · Package dependent</span>
+          <h2>How e&amp; Cloud PBX works with 4 landlines</h2>
+          <div class="meta">Interactive network topology &amp; call-flow training for management</div>
+        </div>
+        <button class="btn btn-primary" id="demoCallBtn" type="button">▶ Demo incoming call</button>
+      </div>
+
+      <p class="note">
+        <strong>Feature note:</strong> Call queues, direct DID numbers, IVR menus, call recording, and advanced routing depend on the Cloud PBX / Cloud Talk package purchased from e&amp;. Confirm availability with your subscription before planning operations around a specific feature.
+      </p>
+
+      <!-- OVERVIEW -->
+      <section class="block glass" id="overview">
+        <h3>1 · How Cloud PBX works</h3>
+        <p class="lead">Public network → Etisalat Cloud PBX → your four company landlines. The cloud decides where every call goes.</p>
+        <div class="topo" id="overviewTopo">
+          <svg class="topo-svg" id="overviewSvg" aria-hidden="true"></svg>
+          <div class="packet" id="overviewPacket"></div>
+          <div class="nodes">
+            <div class="node" data-node="customer" tabindex="0">
+              <div class="label">Caller</div>
+              <div class="title">Customer</div>
+              <div class="sub">Mobile / landline</div>
+            </div>
+            <div class="node" data-node="pstn" tabindex="0">
+              <div class="label">Carrier</div>
+              <div class="title">Public Telephone Network</div>
+              <div class="sub">PSTN / SIP trunk</div>
+            </div>
+            <div class="node pbx" data-node="pbx" tabindex="0">
+              <div class="label">e&amp; hosted</div>
+              <div class="title">Etisalat Cloud PBX</div>
+              <div class="sub">Routing brain</div>
+            </div>
+            <div class="node" data-node="company" tabindex="0">
+              <div class="label">Your office</div>
+              <div class="title">Company</div>
+              <div class="sub">4 Cloud Talk endpoints</div>
+            </div>
+            <div class="ext-row">
+              <div class="node available" data-node="ll1" tabindex="0"><div class="label">Ext 101</div><div class="title">Landline 1</div></div>
+              <div class="node available" data-node="ll2" tabindex="0"><div class="label">Ext 102</div><div class="title">Landline 2</div></div>
+              <div class="node available" data-node="ll3" tabindex="0"><div class="label">Ext 103</div><div class="title">Landline 3</div></div>
+              <div class="node available" data-node="ll4" tabindex="0"><div class="label">Ext 104</div><div class="title">Landline 4</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animOverview" type="button">Animate call path</button>
+          <button class="btn btn-sm" id="resetOverview" type="button">Reset phones</button>
+          <span class="chip" id="overviewStatus">Idle</span>
+        </div>
+        <div class="detail-drawer" id="nodeDetail"></div>
+        <div class="explain-tabs" data-tabs="overview">
+          <button class="tab-btn active" data-tab="simple">Simple</button>
+          <button class="tab-btn" data-tab="tech">Technical</button>
+          <button class="tab-btn" data-tab="biz">Business</button>
+          <button class="tab-btn" data-tab="real">Real-world</button>
+          <button class="tab-btn" data-tab="pros">Pros</button>
+          <button class="tab-btn" data-tab="cons">Cons</button>
+          <button class="tab-btn" data-tab="rec">Recommendations</button>
+        </div>
+        <div class="tab-panel active" data-panel="simple">Cloud PBX is a phone system that lives in Etisalat’s data centre—not a box in your office. Calls hit the cloud first; the cloud rings the right desk phone.</div>
+        <div class="tab-panel" data-panel="tech">SIP signalling terminates on e&amp; Cloud Talk. Extensions register over internet. Dial plans, hunt groups, IVR, and queues are configured in the cloud admin portal—not on each handset.</div>
+        <div class="tab-panel" data-panel="biz">One platform covers four users without buying a traditional PBX cabinet. Adds remote work and easier number portability.</div>
+        <div class="tab-panel" data-panel="real">A customer dials 02-XXXXXXX. PSTN delivers the call to e&amp;. Cloud PBX applies your rules (IVR → reception → queue → Ext 101–104) and rings the chosen handset.</div>
+        <div class="tab-panel" data-panel="pros">No on-site PBX hardware · Central management · Easy to add features · Works with IP phones / softphones</div>
+        <div class="tab-panel" data-panel="cons">Needs stable internet · Feature set tied to package · Power/network outages affect desk phones unless softphones/mobile apps are used</div>
+        <div class="tab-panel" data-panel="rec">Treat Cloud PBX as the routing brain. Document which of the 4 landlines map to which roles, and verify queue/IVR/DID options in your e&amp; package.</div>
+      </section>
+
+      <!-- INCOMING -->
+      <section class="block glass" id="incoming">
+        <h3>2 · Incoming call scenarios</h3>
+        <p class="lead">Click a scenario to animate routing. When Landline 1 is busy, compare four common options.</p>
+        <div class="scenario-grid" id="scenarioPick">
+          <div class="scenario-card active" data-scenario="a"><h4>A · Main number → LL1</h4><p>Happy path: customer dials main, Landline 1 rings.</p></div>
+          <div class="scenario-card" data-scenario="b1"><h4>B1 · Busy → LL2</h4><p>Overflow to next landline, transfer back later.</p></div>
+          <div class="scenario-card" data-scenario="b2"><h4>B2 · Busy → Queue</h4><p>Music on hold until LL1 free.</p></div>
+          <div class="scenario-card" data-scenario="b3"><h4>B3 · Busy → Voicemail</h4><p>Caller leaves a message.</p></div>
+          <div class="scenario-card" data-scenario="b4"><h4>B4 · Busy → Reception</h4><p>Reception answers and transfers.</p></div>
+        </div>
+        <div class="flow-steps" id="incomingFlow"></div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="playScenario" type="button">Play animation</button>
+          <button class="btn btn-sm" id="answerScenario" type="button">Who answers?</button>
+          <span class="chip" id="scenarioAnswer">—</span>
+        </div>
+        <div id="scenarioExplain" class="detail-drawer show"></div>
+      </section>
+
+      <!-- HOLD -->
+      <section class="block glass" id="hold">
+        <h3>3 · Call hold &amp; waiting</h3>
+        <p class="lead">When agents are busy, Cloud PBX can park the caller in a queue with music / announcements.</p>
+        <div class="flow-steps" id="holdFlow">
+          <div class="flow-step">Customer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Landline 1 busy</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Cloud PBX Queue</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Music / “Please wait…”</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Agent free</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Connected</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animHold" type="button">Animate hold path</button>
+        </div>
+        <div class="cards-4" style="margin-top:16px">
+          <div class="info-card"><h4>Can the caller wait?</h4><p>Yes—if a queue is enabled in your package. Otherwise the call may overflow, go to voicemail, or end.</p></div>
+          <div class="info-card"><h4>How long?</h4><p>Controlled by queue timeout (e.g. 30–180 seconds). After timeout: next action (voicemail, another group, hang-up).</p></div>
+          <div class="info-card"><h4>Who controls timeout?</h4><p>Admin configures it in Cloud PBX settings. Business owners should agree a max wait that matches customer expectations.</p></div>
+          <div class="info-card"><h4>e&amp; note</h4><p>Queue music, position announcements, and max wait may vary by Cloud Talk tier—verify with e&amp;.</p></div>
+        </div>
+      </section>
+
+      <!-- OUTGOING -->
+      <section class="block glass" id="outgoing">
+        <h3>4 · Outgoing calls &amp; Caller ID</h3>
+        <p class="lead">Employee → Cloud PBX → Public network → Customer. What number does the customer see?</p>
+        <div class="flow-steps" id="outFlow">
+          <div class="flow-step">Employee (Ext 102)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Cloud PBX</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Public Network</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Customer</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animOut" type="button">Animate outgoing</button>
+        </div>
+        <div class="cards-4" style="margin-top:16px">
+          <div class="info-card">
+            <h4>Use Main Company Number</h4>
+            <div class="num">02-XXXXXXX</div>
+            <p>All outbound calls show one brand number. Easy for customers to call back the company.</p>
+            <div class="pros-cons">
+              <div class="pros"><strong>Pros</strong>Consistent brand · Shared inbox for missed calls</div>
+              <div class="cons"><strong>Cons</strong>Harder to reach the same person directly</div>
+            </div>
+          </div>
+          <div class="info-card">
+            <h4>Use Direct Extension / DID</h4>
+            <div class="num">02-2222222</div>
+            <p>Outbound shows the user’s direct number (if DID assigned). Callbacks hit that landline.</p>
+            <div class="pros-cons">
+              <div class="pros"><strong>Pros</strong>Personal relationship · Less receptionist load</div>
+              <div class="cons"><strong>Cons</strong>Missed calls if that person is away · Number sprawl</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NUMBERS -->
+      <section class="block glass" id="numbers">
+        <h3>5 · Phone number models</h3>
+        <p class="lead">Three common ways to publish numbers for a 4-landline office.</p>
+        <div class="cards-4">
+          <div class="info-card">
+            <h4>Example 1 · One main number</h4>
+            <div class="num">02-XXXXXXX</div>
+            <p>Extensions: <strong style="color:var(--ink)">101 · 102 · 103 · 104</strong></p>
+            <p style="margin-top:8px">Customer only sees one company number. Internal extensions are private unless IVR/DID is added.</p>
+          </div>
+          <div class="info-card">
+            <h4>Example 2 · Four direct numbers</h4>
+            <p>LL1 <span class="num" style="display:inline;font-size:0.9rem">02-1111111</span></p>
+            <p>LL2 <span class="num" style="display:inline;font-size:0.9rem">02-2222222</span></p>
+            <p>LL3 <span class="num" style="display:inline;font-size:0.9rem">02-3333333</span></p>
+            <p>LL4 <span class="num" style="display:inline;font-size:0.9rem">02-4444444</span></p>
+            <p style="margin-top:8px">Each desk can be dialled directly. Needs four DIDs (package/cost dependent).</p>
+          </div>
+          <div class="info-card">
+            <h4>Example 3 · Hybrid</h4>
+            <div class="num">Main + DIDs</div>
+            <p>Main number for general callers + direct DIDs for key roles (sales, accounts). Usually the best balance for SMEs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIRECT -->
+      <section class="block glass" id="direct">
+        <h3>6 · Direct dial — can customers call Landline 3?</h3>
+        <p class="lead">Three answers, depending on how numbers are provisioned.</p>
+        <div class="cards-4">
+          <div class="info-card">
+            <h4 style="color:var(--ok)">YES</h4>
+            <p>If Landline 3 has a <strong style="color:var(--ink)">Direct DID</strong> (e.g. 02-3333333). Customer dials that number and LL3 rings—no IVR required.</p>
+          </div>
+          <div class="info-card">
+            <h4 style="color:var(--rose)">NO</h4>
+            <p>If you only have a main number + internal extensions (101–104). Outside callers cannot dial “103” from the PSTN.</p>
+          </div>
+          <div class="info-card">
+            <h4 style="color:var(--amber)">OPTIONAL</h4>
+            <p>Through <strong style="color:var(--ink)">IVR</strong>: “Press 3 for Support” routes to LL3 without publishing a separate public number.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSFER -->
+      <section class="block glass" id="transfer">
+        <h3>7 · Call transfer</h3>
+        <p class="lead">Customer on Landline 2 → Transfer → Landline 1 → Connected.</p>
+        <div class="flow-steps" id="xferFlow">
+          <div class="flow-step">Customer</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Landline 2</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Transfer button</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Landline 1</div><div class="flow-arrow">↓</div>
+          <div class="flow-step">Connected</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="animXfer" type="button">Animate transfer</button>
+        </div>
+        <div class="cards-4" style="margin-top:16px">
+          <div class="info-card">
+            <h4>Attended transfer</h4>
+            <p>Agent speaks to the target first (“I have a customer about invoice…”), then completes transfer. Better handoff quality.</p>
+          </div>
+          <div class="info-card">
+            <h4>Blind transfer</h4>
+            <p>Call is sent immediately without consultation. Faster, but target may be unprepared or unavailable.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- IVR -->
+      <section class="block glass" id="ivr">
+        <h3>8 · IVR (auto-attendant)</h3>
+        <p class="lead">Welcome menu routes callers by keypress. Click an option to animate routing.</p>
+        <div class="ivr-tree">
+          <div class="ivr-root">Welcome — thank you for calling</div>
+          <div class="flow-arrow">↓</div>
+          <div class="ivr-opts" id="ivrOpts">
+            <div class="ivr-opt" data-dest="Sales · Landline 1">Press 1 · Sales</div>
+            <div class="ivr-opt" data-dest="Accounts · Landline 2">Press 2 · Accounts</div>
+            <div class="ivr-opt" data-dest="Support · Landline 3">Press 3 · Support</div>
+            <div class="ivr-opt" data-dest="Reception · Landline 4">Press 4 · Reception</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" id="ivrDest">Waiting for keypress…</div>
+        </div>
+        <p class="lead" style="margin-top:14px;margin-bottom:0">IVR reduces receptionist load but needs clear prompts and fallback if nobody answers.</p>
+      </section>
+
+      <!-- QUEUE -->
+      <section class="block glass" id="queue">
+        <h3>9 · Call queue</h3>
+        <p class="lead">Callers wait in order until the next available extension answers.</p>
+        <div class="queue-visual" id="queueVisual">
+          <div class="caller"><span>Caller 1</span><span class="chip warn">Waiting</span></div>
+          <div class="caller"><span>Caller 2</span><span class="chip warn">Waiting</span></div>
+          <div class="caller"><span>Caller 3</span><span class="chip warn">Waiting</span></div>
+        </div>
+        <div class="flow-arrow" style="text-align:center">↓ Next available extension</div>
+        <div class="cards-4" style="margin-top:12px">
+          <div class="info-card"><h4>Round Robin</h4><p>Rotates evenly across free agents so load is shared.</p></div>
+          <div class="info-card"><h4>Longest Idle</h4><p>Rings the agent who has been free the longest.</p></div>
+          <div class="info-card"><h4>Sequential</h4><p>Always tries Ext 101, then 102, then 103, then 104.</p></div>
+          <div class="info-card"><h4>Random</h4><p>Picks any free agent at random—simple but uneven.</p></div>
+        </div>
+      </section>
+
+      <!-- RING STRATEGIES -->
+      <section class="block glass" id="rings">
+        <h3>10 · Ring strategies</h3>
+        <p class="lead">Interactive comparison for hunt / ring groups.</p>
+        <div class="scenario-grid" id="ringPick">
+          <div class="scenario-card active" data-ring="seq"><h4>Sequential</h4><p>LL1 → LL2 → LL3 → LL4</p></div>
+          <div class="scenario-card" data-ring="sim"><h4>Simultaneous</h4><p>All phones ring together</p></div>
+          <div class="scenario-card" data-ring="rr"><h4>Round Robin</h4><p>Calls rotate across users</p></div>
+          <div class="scenario-card" data-ring="idle"><h4>Longest Idle</h4><p>Next free / longest idle user</p></div>
+        </div>
+        <div class="ext-row" id="ringPhones" style="margin-top:16px">
+          <div class="node available" data-r="1"><div class="title">Landline 1</div></div>
+          <div class="node available" data-r="2"><div class="title">Landline 2</div></div>
+          <div class="node available" data-r="3"><div class="title">Landline 3</div></div>
+          <div class="node available" data-r="4"><div class="title">Landline 4</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary btn-sm" id="playRing" type="button">Demonstrate strategy</button>
+          <span class="chip" id="ringExplain">Sequential: tries one phone after another.</span>
+        </div>
+        <div class="pros-cons" style="margin-top:12px" id="ringProsCons">
+          <div class="pros"><strong>Pros</strong>Predictable order · Good for primary receptionist</div>
+          <div class="cons"><strong>Cons</strong>Slower if first phones never answer · Uneven if always starts at LL1</div>
+        </div>
+      </section>
+
+      <!-- PROS CONS TABLE -->
+      <section class="block glass" id="pros">
+        <h3>11 · Traditional PBX vs Cloud PBX</h3>
+        <p class="lead">High-level comparison for management decisions.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Feature</th><th>Traditional PBX</th><th>Cloud PBX (e&amp;)</th></tr></thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="block glass" id="faq">
+        <h3>12 · What happens when…</h3>
+        <p class="lead">Click a card to expand.</p>
+        <div class="faq-grid" id="faqGrid"></div>
+      </section>
+
+      <!-- BEST CONFIG -->
+      <section class="block glass" id="best">
+        <h3>13 · Best configuration for 4 users</h3>
+        <p class="lead">Recommended pattern for a small office on Cloud Talk.</p>
+        <div class="flow-steps">
+          <div class="flow-step lit">Main Company Number</div><div class="flow-arrow">↓</div>
+          <div class="flow-step lit">IVR (optional daytime menu)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step lit">Reception / first available</div><div class="flow-arrow">↓</div>
+          <div class="flow-step lit">Queue (if busy)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step lit">Four Extensions (101–104)</div><div class="flow-arrow">↓</div>
+          <div class="flow-step lit">Voicemail backup</div>
+        </div>
+        <div class="info-card" style="margin-top:14px">
+          <h4>Why this is usually recommended</h4>
+          <p>Customers get one easy number; IVR or reception sorts intent; queue protects service levels; four extensions keep roles clear; voicemail catches after-hours and overflow. Add DIDs only for roles that need direct reach. Confirm each stage exists in your e&amp; package.</p>
+        </div>
+      </section>
+
+      <!-- SIMULATOR -->
+      <section class="block glass" id="simulator">
+        <h3>14 · Interactive call simulator</h3>
+        <p class="lead">Configure options and watch a live step-by-step animation.</p>
+        <div class="sim-grid">
+          <div class="field"><label>Incoming Number</label>
+            <select id="simIncoming"><option value="main">Main 02-XXXXXXX</option><option value="did1">DID LL1</option><option value="did3">DID LL3</option></select>
+          </div>
+          <div class="field"><label>Busy Phone</label>
+            <select id="simBusy"><option value="none">None</option><option value="1">Landline 1</option><option value="2">Landline 2</option><option value="all">All busy</option></select>
+          </div>
+          <div class="field"><label>Ring Strategy</label>
+            <select id="simRing"><option value="seq">Sequential</option><option value="sim">Simultaneous</option><option value="rr">Round Robin</option><option value="idle">Longest Idle</option></select>
+          </div>
+          <div class="field"><label>Queue Enabled</label>
+            <select id="simQueue"><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="field"><label>Transfer Enabled</label>
+            <select id="simXfer"><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="field"><label>IVR Enabled</label>
+            <select id="simIvr"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="field"><label>Direct Dial</label>
+            <select id="simDid"><option value="hybrid">Hybrid</option><option value="main">Main only</option><option value="all">All DIDs</option></select>
+          </div>
+          <div class="field"><label>Caller ID Mode</label>
+            <select id="simCid"><option value="main">Main company number</option><option value="direct">Direct extension</option></select>
+          </div>
+        </div>
+        <div class="ext-row" id="simPhones">
+          <div class="node available" data-s="1"><div class="title">LL1</div><div class="sub">101</div></div>
+          <div class="node available" data-s="2"><div class="title">LL2</div><div class="sub">102</div></div>
+          <div class="node available" data-s="3"><div class="title">LL3</div><div class="sub">103</div></div>
+          <div class="node available" data-s="4"><div class="title">LL4</div><div class="sub">104</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="simStart" type="button">Start Call</button>
+          <button class="btn" id="simReset" type="button">Reset</button>
+          <span class="chip" id="simStatus">Ready</span>
+        </div>
+        <div class="sim-log" id="simLog"><div class="line">Simulator ready. Configure options and press Start Call.</div></div>
+      </section>
+
+      <!-- FLOWCHARTS -->
+      <section class="block glass" id="flowcharts">
+        <h3>15 · SVG flowcharts</h3>
+        <p class="lead">Professional call-flow diagrams. Select a flow to view.</p>
+        <div class="explain-tabs" id="fcTabs">
+          <button class="tab-btn active" data-fc="in">Incoming</button>
+          <button class="tab-btn" data-fc="out">Outgoing</button>
+          <button class="tab-btn" data-fc="busy">Busy routing</button>
+          <button class="tab-btn" data-fc="q">Queue</button>
+          <button class="tab-btn" data-fc="xfer">Transfer</button>
+          <button class="tab-btn" data-fc="vm">Voicemail</button>
+          <button class="tab-btn" data-fc="ivr">IVR</button>
+          <button class="tab-btn" data-fc="did">Direct dial</button>
+        </div>
+        <div class="flowchart" id="fcCanvas"></div>
+      </section>
+
+      <p class="note" style="margin-top:24px">
+        Built for the Etisalat meeting pack · Vendor-neutral concepts with e&amp; Cloud Talk notes · No backend required · Confirm feature availability with your e&amp; subscription.
+      </p>
+    </main>
+  </div>
+
+  <script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* Theme */
+  const themeBtn = $("#themeBtn");
+  themeBtn.addEventListener("click", () => {
+    const html = document.documentElement;
+    html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  /* Mobile nav */
+  const sidebar = $("#sidebar");
+  $("#menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+  $$("#sideNav a").forEach((a) => a.addEventListener("click", () => {
+    $$("#sideNav a").forEach((x) => x.classList.remove("active"));
+    a.classList.add("active");
+    sidebar.classList.remove("open");
+  }));
+
+  /* Tabs */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn[data-tab]");
+    if (!btn) return;
+    const wrap = btn.closest(".block");
+    $$(".tab-btn", wrap).forEach((b) => b.classList.toggle("active", b === btn));
+    $$(".tab-panel", wrap).forEach((p) => p.classList.toggle("active", p.dataset.panel === btn.dataset.tab));
+  });
+
+  /* Node click details */
+  const nodeCopy = {
+    customer: { t: "Customer", d: "Anyone dialling your published number(s) from the public network." },
+    pstn: { t: "Public Telephone Network", d: "Carrier network that delivers the call to Etisalat’s Cloud PBX trunk." },
+    pbx: { t: "Etisalat Cloud PBX", d: "Hosted call-control: dial plans, IVR, queues, hunt groups, voicemail, recording (package dependent)." },
+    company: { t: "Company", d: "Your office endpoints registered to Cloud Talk—typically 4 landline / softphone users." },
+    ll1: { t: "Landline 1 · Ext 101", d: "Often reception or primary line. Can ring first in sequential strategies." },
+    ll2: { t: "Landline 2 · Ext 102", d: "Second extension—overflow, sales, or named user." },
+    ll3: { t: "Landline 3 · Ext 103", d: "Third extension. Direct dial only if a DID is assigned or IVR routes here." },
+    ll4: { t: "Landline 4 · Ext 104", d: "Fourth extension—support, accounts, or backup reception." },
+  };
+  $$("#overviewTopo .node").forEach((n) => {
+    n.addEventListener("click", () => {
+      $$("#overviewTopo .node").forEach((x) => x.classList.remove("selected"));
+      n.classList.add("selected");
+      const info = nodeCopy[n.dataset.node];
+      const drawer = $("#nodeDetail");
+      drawer.classList.add("show");
+      drawer.innerHTML = `<strong>${info.t}</strong><br>${info.d}`;
+    });
+  });
+
+  /* Overview animation */
+  async function animateOverview() {
+    const status = $("#overviewStatus");
+    const phones = $$("#overviewTopo [data-node^=ll]");
+    phones.forEach((p) => p.classList.remove("ringing", "busy", "available"));
+    phones.forEach((p) => p.classList.add("available"));
+    status.textContent = "Call in progress…";
+    status.className = "chip warn";
+    const path = ["customer", "pstn", "pbx", "company", "ll1"];
+    for (const id of path) {
+      $$("#overviewTopo .node").forEach((n) => n.classList.remove("selected"));
+      const node = $(`#overviewTopo [data-node="${id}"]`);
+      if (node) {
+        node.classList.add("selected");
+        if (id === "ll1") node.classList.add("ringing");
+      }
+      status.textContent = `Hop → ${nodeCopy[id]?.t || id}`;
+      await sleep(700);
+    }
+    status.textContent = "Landline 1 ringing — Cloud PBX routed the call";
+    status.className = "chip ok";
+  }
+  $("#animOverview").addEventListener("click", animateOverview);
+  $("#demoCallBtn").addEventListener("click", () => {
+    document.getElementById("overview").scrollIntoView({ behavior: "smooth" });
+    animateOverview();
+  });
+  $("#resetOverview").addEventListener("click", () => {
+    $$("#overviewTopo .node").forEach((n) => n.classList.remove("selected", "ringing", "busy"));
+    $$("#overviewTopo [data-node^=ll]").forEach((n) => n.classList.add("available"));
+    $("#overviewStatus").textContent = "Idle";
+    $("#overviewStatus").className = "chip";
+    $("#nodeDetail").classList.remove("show");
+  });
+
+  /* Incoming scenarios */
+  const scenarios = {
+    a: {
+      steps: ["Customer calls Main Number", "Cloud PBX", "Landline 1 rings", "Answered"],
+      answer: "Landline 1 (primary / reception)",
+      explain: "<strong>Scenario A</strong><br>Happy path. Main number hits Cloud PBX; dial plan rings Landline 1. No overflow needed.",
+      busy: null,
+    },
+    b1: {
+      steps: ["Customer calls", "Landline 1 busy", "Landline 2 rings", "LL2 can transfer to LL1 later"],
+      answer: "Landline 2 answers (overflow)",
+      explain: "<strong>Option 1 — Overflow to LL2</strong><div class='pros-cons'><div class='pros'><strong>Pros</strong>Caller still reaches a person quickly · Simple to understand</div><div class='cons'><strong>Cons</strong>Wrong person may answer · Needs later transfer · Knowledge of original owner’s context may be lost</div></div>",
+      busy: "1",
+    },
+    b2: {
+      steps: ["Customer calls", "Landline 1 busy", "Call Queue", "Music on hold", "LL1 free", "LL1 receives call"],
+      answer: "Landline 1 after wait (queue)",
+      explain: "<strong>Option 2 — Queue</strong><div class='pros-cons'><div class='pros'><strong>Pros</strong>Caller stays with intended agent · Fair waiting · Professional hold music</div><div class='cons'><strong>Cons</strong>Caller may abandon · Needs queue feature in package · Timeout policy required</div></div>",
+      busy: "1",
+    },
+    b3: {
+      steps: ["Customer calls", "Landline 1 busy", "Voicemail", "Message stored"],
+      answer: "Voicemail for Landline 1",
+      explain: "<strong>Option 3 — Voicemail</strong><p>Caller leaves a message when no one can take the call. Good after hours or when queue is not wanted. Check that voicemail-to-email is configured if included in your plan.</p>",
+      busy: "1",
+    },
+    b4: {
+      steps: ["Customer calls", "Landline 1 busy", "Reception", "Reception transfers"],
+      answer: "Reception (then transfer)",
+      explain: "<strong>Option 4 — Reception</strong><p>A human greets the caller and transfers to the right person. Best customer experience when reception is staffed; fails if receptionist is absent unless backup rules exist.</p>",
+      busy: "1",
+    },
+  };
+  let currentScenario = "a";
+
+  function renderScenario(key) {
+    currentScenario = key;
+    const s = scenarios[key];
+    const flow = $("#incomingFlow");
+    flow.innerHTML = s.steps.map((step, i) =>
+      `<div class="flow-step" data-i="${i}">${step}</div>${i < s.steps.length - 1 ? '<div class="flow-arrow">↓</div>' : ""}`
+    ).join("");
+    $("#scenarioExplain").innerHTML = s.explain;
+    $("#scenarioAnswer").textContent = "—";
+    $("#scenarioAnswer").className = "chip";
+  }
+  renderScenario("a");
+
+  $$("#scenarioPick .scenario-card").forEach((c) => {
+    c.addEventListener("click", () => {
+      $$("#scenarioPick .scenario-card").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      renderScenario(c.dataset.scenario);
+    });
+  });
+
+  async function playScenario() {
+    const steps = $$("#incomingFlow .flow-step");
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      await sleep(650);
+    }
+  }
+  $("#playScenario").addEventListener("click", playScenario);
+  $("#answerScenario").addEventListener("click", () => {
+    const s = scenarios[currentScenario];
+    $("#scenarioAnswer").textContent = s.answer;
+    $("#scenarioAnswer").className = "chip ok";
+  });
+
+  /* Hold animation */
+  $("#animHold").addEventListener("click", async () => {
+    const steps = $$("#holdFlow .flow-step");
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      await sleep(550);
+    }
+  });
+
+  /* Outgoing */
+  $("#animOut").addEventListener("click", async () => {
+    const steps = $$("#outFlow .flow-step");
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      await sleep(550);
+    }
+  });
+
+  /* Transfer */
+  $("#animXfer").addEventListener("click", async () => {
+    const steps = $$("#xferFlow .flow-step");
+    for (const step of steps) {
+      steps.forEach((s) => s.classList.remove("lit"));
+      step.classList.add("lit");
+      await sleep(550);
+    }
+  });
+
+  /* IVR */
+  $$("#ivrOpts .ivr-opt").forEach((opt) => {
+    opt.addEventListener("click", async () => {
+      $$("#ivrOpts .ivr-opt").forEach((o) => o.classList.remove("active"));
+      opt.classList.add("active");
+      const dest = $("#ivrDest");
+      dest.textContent = "Routing…";
+      dest.classList.add("lit");
+      await sleep(500);
+      dest.textContent = opt.dataset.dest;
+    });
+  });
+
+  /* Ring strategies */
+  const ringMeta = {
+    seq: {
+      chip: "Sequential: LL1 → LL2 → LL3 → LL4",
+      pros: "Predictable · Good when one person should answer first",
+      cons: "Slower · First phones become bottlenecks",
+      async run(phones) {
+        for (const p of phones) {
+          phones.forEach((x) => x.classList.remove("ringing"));
+          p.classList.add("ringing");
+          await sleep(700);
+        }
+      },
+    },
+    sim: {
+      chip: "Simultaneous: all phones ring together",
+      pros: "Fastest answer · Anyone free can pick up",
+      cons: "Noise · Race to answer · Less control over who takes call",
+      async run(phones) {
+        phones.forEach((p) => p.classList.add("ringing"));
+        await sleep(1400);
+      },
+    },
+    rr: {
+      chip: "Round Robin: rotates starting point each call",
+      pros: "Fair load sharing",
+      cons: "Harder to predict who rings first",
+      async run(phones) {
+        const order = [2, 3, 4, 1];
+        for (const i of order) {
+          phones.forEach((x) => x.classList.remove("ringing"));
+          phones[i - 1].classList.add("ringing");
+          await sleep(650);
+        }
+      },
+    },
+    idle: {
+      chip: "Longest Idle: prefers agent free the longest",
+      pros: "Balances workload by idle time",
+      cons: "Needs accurate presence / idle tracking",
+      async run(phones) {
+        phones.forEach((x) => x.classList.remove("ringing"));
+        phones[2].classList.add("ringing");
+        await sleep(900);
+        phones[2].classList.remove("ringing");
+        phones[0].classList.add("ringing");
+        await sleep(700);
+      },
+    },
+  };
+  let currentRing = "seq";
+  $$("#ringPick .scenario-card").forEach((c) => {
+    c.addEventListener("click", () => {
+      $$("#ringPick .scenario-card").forEach((x) => x.classList.remove("active"));
+      c.classList.add("active");
+      currentRing = c.dataset.ring;
+      const m = ringMeta[currentRing];
+      $("#ringExplain").textContent = m.chip;
+      $("#ringProsCons").innerHTML = `<div class="pros"><strong>Pros</strong>${m.pros}</div><div class="cons"><strong>Cons</strong>${m.cons}</div>`;
+    });
+  });
+  $("#playRing").addEventListener("click", async () => {
+    const phones = $$("#ringPhones .node");
+    phones.forEach((p) => p.classList.remove("ringing", "busy"));
+    phones.forEach((p) => p.classList.add("available"));
+    await ringMeta[currentRing].run(phones);
+  });
+
+  /* Comparison table */
+  const compareRows = [
+    ["Installation", "On-site hardware & cabling", "Cloud provisioned; IP phones / apps"],
+    ["Cost", "CapEx heavy + maintenance", "OpEx subscription (package based)"],
+    ["Maintenance", "Internal / vendor on site", "Mostly provider-managed"],
+    ["Remote Work", "Hard without VPN/complex setup", "Softphones / apps (if licensed)"],
+    ["Scalability", "Hardware limits", "Add users/features via portal"],
+    ["Call Recording", "Extra hardware/licenses", "Often add-on in cloud package"],
+    ["Voicemail", "Local storage / email gateway", "Cloud mailbox / email delivery"],
+    ["IVR", "PBX feature pack", "Cloud auto-attendant (tier dependent)"],
+    ["Reporting", "Local CDR tools", "Cloud dashboards / exports"],
+    ["Call Queue", "Feature pack / ACD", "Cloud queue (verify with e&)"],
+    ["Disaster Recovery", "Site failure = downtime", "Cloud + alternate endpoints help"],
+    ["Internet Dependency", "Lower for analogue trunks", "High — needs stable internet"],
+    ["Power Dependency", "Local UPS critical", "Phones need power/PoE; softphones on laptops help"],
+    ["Security", "Physical + network hardening", "Provider + your account/SSO hygiene"],
+    ["Updates", "Manual firmware / patches", "Provider rolls updates"],
+  ];
+  $("#compareBody").innerHTML = compareRows.map(([f, a, b]) =>
+    `<tr><td><strong>${f}</strong></td><td>${a}</td><td>${b}</td></tr>`
+  ).join("");
+
+  /* FAQ */
+  const faqs = [
+    ["If Landline 1 is busy?", "Overflow to next extension, queue, reception, or voicemail—depending on dial-plan rules you configure."],
+    ["If Landline 2 is offline?", "Cloud PBX skips unreachable endpoints and follows the next hop (next ring member, queue, or voicemail)."],
+    ["If internet fails?", "Desk IP phones usually cannot register. Softphones on mobile data or PSTN failover (if purchased) may still work. Plan a backup path."],
+    ["If power fails?", "PoE switch / UPS keeps phones alive. Without power, use mobile apps if licensed, or published mobile diversion."],
+    ["If everyone is busy?", "Queue → music → timeout action (voicemail / overflow / hang-up). Document the timeout with management."],
+    ["If receptionist is absent?", "Enable simultaneous/round-robin hunt, IVR, or divert main number to another extension / mobile."],
+    ["If IVR disabled?", "Calls land on the default ring group / reception extension immediately."],
+    ["If queue timeout?", "Next action fires: voicemail, another group, external number, or disconnect—per admin settings."],
+    ["If call rejected?", "Treated like busy/no-answer: follow busy routing (next agent, queue, VM)."],
+    ["If voicemail disabled?", "After final timeout the call may end or overflow to another number—ensure a fallback exists."],
+  ];
+  $("#faqGrid").innerHTML = faqs.map(([q, a]) =>
+    `<div class="faq-card"><h4>${q}</h4><div class="ans">${a}</div></div>`
+  ).join("");
+  $$("#faqGrid .faq-card").forEach((c) => c.addEventListener("click", () => c.classList.toggle("open")));
+
+  /* Simulator */
+  function simLog(msg, hot) {
+    const box = $("#simLog");
+    const line = document.createElement("div");
+    line.className = "line" + (hot ? " hot" : "");
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+  function resetSimPhones() {
+    $$("#simPhones .node").forEach((n) => {
+      n.classList.remove("ringing", "busy", "selected");
+      n.classList.add("available");
+    });
+  }
+  $("#simReset").addEventListener("click", () => {
+    resetSimPhones();
+    $("#simStatus").textContent = "Ready";
+    $("#simStatus").className = "chip";
+    $("#simLog").innerHTML = '<div class="line">Simulator reset.</div>';
+  });
+  $("#simStart").addEventListener("click", async () => {
+    resetSimPhones();
+    const busy = $("#simBusy").value;
+    const phones = $$("#simPhones .node");
+    if (busy === "1") phones[0].classList.replace("available", "busy");
+    if (busy === "2") phones[1].classList.replace("available", "busy");
+    if (busy === "all") phones.forEach((p) => { p.classList.remove("available"); p.classList.add("busy"); });
+
+    $("#simStatus").textContent = "Running…";
+    $("#simStatus").className = "chip warn";
+    const incoming = $("#simIncoming").value;
+    const ivr = $("#simIvr").value === "yes";
+    const queue = $("#simQueue").value === "yes";
+    const ring = $("#simRing").value;
+    const cid = $("#simCid").value;
+
+    simLog(`Inbound via ${incoming === "main" ? "Main Number" : incoming.toUpperCase()}`, true);
+    await sleep(500);
+    simLog("PSTN → Etisalat Cloud PBX");
+    await sleep(450);
+
+    if (ivr && incoming === "main") {
+      simLog("IVR: Welcome menu offered");
+      await sleep(500);
+      simLog("Caller presses 1 → Sales path");
+    }
+
+    let targets = [0, 1, 2, 3];
+    if (incoming === "did1") targets = [0];
+    if (incoming === "did3") targets = [2];
+
+    if (ring === "sim" && targets.length > 1) {
+      simLog("Ring strategy: Simultaneous");
+      targets.forEach((i) => { if (!phones[i].classList.contains("busy")) phones[i].classList.add("ringing"); });
+      await sleep(900);
+    } else if (ring === "rr") {
+      simLog("Ring strategy: Round Robin (start LL2)");
+      targets = [1, 2, 3, 0].filter((i) => targets.includes(i) || targets.length === 4);
+    } else if (ring === "idle") {
+      simLog("Ring strategy: Longest Idle → prefer LL3");
+      targets = [2, 0, 1, 3].filter((i, _, arr) => true);
+    } else {
+      simLog("Ring strategy: Sequential");
+    }
+
+    let answered = false;
+    for (const i of (ring === "sim" ? [] : targets)) {
+      if (phones[i].classList.contains("busy")) {
+        simLog(`Landline ${i + 1} busy — skip`);
+        await sleep(350);
+        continue;
+      }
+      phones.forEach((p) => p.classList.remove("ringing"));
+      phones[i].classList.add("ringing");
+      simLog(`Ringing Landline ${i + 1}`);
+      await sleep(700);
+      if (!phones[i].classList.contains("busy")) {
+        answered = true;
+        simLog(`Landline ${i + 1} answered`, true);
+        break;
+      }
+    }
+    if (ring === "sim") {
+      const free = phones.find((p) => p.classList.contains("ringing"));
+      if (free) { answered = true; simLog("First free agent answers", true); }
+    }
+
+    if (!answered) {
+      if (queue) {
+        simLog("All targets busy → Queue + music on hold", true);
+        await sleep(700);
+        simLog("Agent becomes free → connect");
+        phones.forEach((p) => p.classList.remove("busy", "ringing"));
+        phones[0].classList.add("available", "ringing");
+        answered = true;
+      } else {
+        simLog("No queue → Voicemail / end call");
+      }
+    }
+
+    simLog(`Outbound Caller ID mode (for return calls context): ${cid === "main" ? "Main company number" : "Direct extension"}`);
+    if ($("#simXfer").value === "yes" && answered) simLog("Transfer enabled — agent can blind/attended transfer");
+    $("#simStatus").textContent = answered ? "Connected" : "Ended / Voicemail";
+    $("#simStatus").className = answered ? "chip ok" : "chip busy";
+  });
+
+  /* Flowcharts */
+  function svgFlow(boxes) {
+    const w = 640, h = boxes.length * 70 + 40;
+    let y = 24;
+    const parts = [
+      `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`,
+      `<defs><marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2dd4bf"/></marker></defs>`,
+    ];
+    boxes.forEach((b, i) => {
+      const x = (w - 220) / 2;
+      parts.push(`<rect class="fc-box" x="${x}" y="${y}" width="220" height="44"/>`);
+      parts.push(`<text class="fc-text" x="${w / 2}" y="${y + 27}" text-anchor="middle">${b}</text>`);
+      if (i < boxes.length - 1) {
+        parts.push(`<line class="fc-arrow" x1="${w / 2}" y1="${y + 44}" x2="${w / 2}" y2="${y + 66}"/>`);
+      }
+      y += 70;
+    });
+    parts.push("</svg>");
+    return parts.join("");
+  }
+  const flows = {
+    in: ["Customer dials", "PSTN", "Cloud PBX", "Dial plan / IVR / Hunt", "Extension rings", "Answered"],
+    out: ["Employee dials", "Cloud PBX", "Caller ID applied", "PSTN", "Customer phone"],
+    busy: ["Call arrives", "Target busy", "Overflow rule", "Next ext / Queue / VM / Reception"],
+    q: ["All agents busy", "Enter queue", "MOH / announcements", "Agent free", "Connect oldest caller"],
+    xfer: ["Active call on Ext A", "Transfer (blind/attended)", "Ext B rings", "Ext A drops", "Customer ↔ Ext B"],
+    vm: ["No answer / busy", "Voicemail greeting", "Record message", "Notify mailbox / email"],
+    ivr: ["Welcome prompt", "DTMF 1–4", "Route to department", "Fallback if invalid"],
+    did: ["Customer dials DID", "Cloud PBX maps DID→Ext", "Target rings", "No IVR required"],
+  };
+  function showFc(key) {
+    $("#fcCanvas").innerHTML = svgFlow(flows[key]);
+  }
+  showFc("in");
+  $$("#fcTabs .tab-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      $$("#fcTabs .tab-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      showFc(b.dataset.fc);
+    });
+  });
+
+  /* Active nav on scroll */
+  const sections = $$("section.block");
+  const navLinks = $$("#sideNav a");
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const id = en.target.id;
+      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  sections.forEach((s) => obs.observe(s));
+})();
+  </script>
+</body>
+</html>

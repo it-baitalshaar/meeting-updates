@@ -112,7 +112,11 @@ function Etisalat({
         <h3>What the new plan includes</h3>
         <div className="feature-grid">
           <div className="feature"><strong>400 Mbps</strong>Fiber internet</div>
-          <div className="feature"><strong>4 Landlines</strong>100 flexi mins each + devices</div>
+          <a className="feature feature-link" href="/cloud-pbx.html">
+            <strong>4 Landlines</strong>
+            100 flexi mins each + devices
+            <span className="feature-cta">Open Cloud PBX guide →</span>
+          </a>
           <div className="feature"><strong>4 MS Licenses</strong>Mailboxes in plan</div>
           <div className="feature"><strong>Cloud Talk</strong>Modern IP phone system</div>
           <div className="feature"><strong>2 Free Devices</strong>Mobile / tablet / signage / AP</div>

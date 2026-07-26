@@ -512,6 +512,8 @@ table.data .save { color: var(--ok); font-weight: 700; }
   padding: 20px;
   z-index: 40;
   backdrop-filter: blur(4px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .modal-backdrop.open { display: flex; }
 .modal {
@@ -522,6 +524,11 @@ table.data .save { color: var(--ok); font-weight: 700; }
   padding: 22px;
   box-shadow: var(--shadow);
   animation: rise 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
 }
 .modal.wide { width: min(720px, 100%); }
 .modal-head {
@@ -530,11 +537,55 @@ table.data .save { color: var(--ok); font-weight: 700; }
   gap: 12px;
   align-items: flex-start;
   margin-bottom: 14px;
+  flex: 0 0 auto;
 }
 .modal-head h3 {
   margin: 0;
   font-family: var(--display);
   font-size: 1.3rem;
+}
+
+/* Scrollable body: everything between the sticky head and the action bar. */
+.modal > form,
+.modal > .modal-body,
+.modal > .voice-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 6px;
+  margin-right: -6px;
+}
+
+/* Keep the submit row of form modals pinned to the bottom of the scroll area. */
+.modal > form > .actions:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #fff;
+  margin-top: 4px;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--line);
+}
+
+/* Always-visible footer (Save / Cancel) outside the scroll area. */
+.modal-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.modal-foot .foot-note {
+  margin-right: auto;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .form-grid { display: grid; gap: 12px; }
@@ -678,4 +729,18 @@ textarea { min-height: 110px; resize: vertical; }
   .stat-row { grid-template-columns: repeat(2, 1fr); }
   .topic-grid, .compare-cols, .form-row { grid-template-columns: 1fr; }
   .main { padding: 18px 14px 48px; }
+
+  .modal-backdrop { padding: 10px; }
+  .modal {
+    padding: 16px;
+    border-radius: 16px;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-foot { gap: 6px; }
+  .modal-foot .btn { flex: 1 1 auto; }
+  .modal-foot .foot-note { flex: 1 1 100%; margin-right: 0; }
+  .voice-timer { font-size: 1.6rem; }
+  .voice-meter { padding: 14px 10px; }
+  .voice-meter .mic { width: 52px; height: 52px; font-size: 1.3rem; }
 }

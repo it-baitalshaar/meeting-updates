@@ -54,6 +54,7 @@ export function VoiceRecorder({
   const timerRef = useRef<number | null>(null);
 
   const orgTopics = topics.filter((t) => t.orgId === orgId);
+  const showSaveBar = phase === "ready" || phase === "saving" || Boolean(transcript);
 
   useEffect(() => {
     if (!topicId || !orgTopics.some((t) => t.id === topicId)) {
@@ -287,7 +288,7 @@ export function VoiceRecorder({
 
         {error && <div className="voice-error">{error}</div>}
 
-        {(phase === "ready" || phase === "saving" || transcript) && (
+        {showSaveBar && (
           <div className="form-grid" style={{ marginTop: 14 }}>
             <div className="form-row">
               <label className="field">
@@ -341,24 +342,26 @@ export function VoiceRecorder({
                 <option value="both">Summary + transcript</option>
               </select>
             </label>
-            {fileId && (
-              <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--muted)" }}>
-                Audio stored in Appwrite (file id: {fileId}).
-              </p>
-            )}
-            <div className="actions">
-              <button
-                className="btn btn-primary"
-                type="button"
-                disabled={phase === "saving" || !buildSaveText() || !topicId}
-                onClick={saveUpdate}
-              >
-                {phase === "saving" ? "Saving…" : "Save as meeting update"}
-              </button>
-            </div>
           </div>
         )}
       </div>
+
+      {showSaveBar && (
+        <div className="modal-foot">
+          {fileId && <span className="foot-note">Audio stored in Appwrite (file id: {fileId}).</span>}
+          <button className="btn btn-ghost" type="button" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={phase === "saving" || !buildSaveText() || !topicId}
+            onClick={saveUpdate}
+          >
+            {phase === "saving" ? "Saving…" : "Save as meeting update"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -34,6 +34,7 @@ const databaseId = process.env.APPWRITE_DATABASE_ID || "meeting_updates";
 const orgsId = process.env.APPWRITE_ORGS_COLLECTION_ID || "organizations";
 const topicsId = process.env.APPWRITE_TOPICS_COLLECTION_ID || "topics";
 const updatesId = process.env.APPWRITE_UPDATES_COLLECTION_ID || "updates";
+const membershipsId = process.env.APPWRITE_MEMBERSHIPS_COLLECTION_ID || "memberships";
 const bucketId = process.env.APPWRITE_BUCKET_ID || "meeting_files";
 
 if (!projectId || !apiKey) {
@@ -154,6 +155,7 @@ async function main() {
   await ensureCollection(orgsId, "Organizations");
   await ensureCollection(topicsId, "Topics");
   await ensureCollection(updatesId, "Updates");
+  await ensureCollection(membershipsId, "Memberships");
 
   console.log("Attributes: organizations");
   await ensureStringAttr(orgsId, "orgId", 64);
@@ -175,6 +177,9 @@ async function main() {
   await ensureStringAttr(topicsId, "summary", 2000);
   await ensureStringAttr(topicsId, "decision", 5000, false);
   await ensureStringAttr(topicsId, "decisionBy", 128, false);
+  await ensureStringAttr(topicsId, "updatedBy", 128, false);
+  await ensureStringAttr(topicsId, "updatedByUserId", 64, false);
+  await ensureStringAttr(topicsId, "updatedAt", 64, false);
   await ensureIntegerAttr(topicsId, "sortOrder");
   await ensureIndex(topicsId, "idx_topicId", IndexType.Unique, ["topicId"]);
   await ensureIndex(topicsId, "idx_org", IndexType.Key, ["orgId"]);
@@ -184,16 +189,31 @@ async function main() {
   await ensureStringAttr(updatesId, "topicId", 64);
   await ensureStringAttr(updatesId, "date", 32);
   await ensureStringAttr(updatesId, "author", 128);
+  await ensureStringAttr(updatesId, "authorUserId", 64, false);
   await ensureStringAttr(updatesId, "text", 5000);
   await ensureIndex(updatesId, "idx_topic", IndexType.Key, ["topicId"]);
   await ensureIndex(updatesId, "idx_date", IndexType.Key, ["date"]);
+
+  console.log("Attributes: memberships");
+  await ensureStringAttr(membershipsId, "email", 256);
+  await ensureStringAttr(membershipsId, "userId", 64, false);
+  await ensureStringAttr(membershipsId, "orgId", 64);
+  await ensureStringAttr(membershipsId, "role", 32);
+  await ensureStringAttr(membershipsId, "status", 32);
+  await ensureStringAttr(membershipsId, "inviteToken", 128);
+  await ensureStringAttr(membershipsId, "invitedByUserId", 64, false);
+  await ensureStringAttr(membershipsId, "name", 128, false);
+  await ensureIndex(membershipsId, "idx_email", IndexType.Key, ["email"]);
+  await ensureIndex(membershipsId, "idx_userId", IndexType.Key, ["userId"]);
+  await ensureIndex(membershipsId, "idx_org", IndexType.Key, ["orgId"]);
+  await ensureIndex(membershipsId, "idx_inviteToken", IndexType.Unique, ["inviteToken"]);
 
   console.log("Waiting for attributes to settle…");
   await sleep(4000);
 
   await ensureBucket();
 
-  console.log("\nDone. Next: npm run dev → Seed data (migrates orgs + Bait Al Shaar issues)");
+  console.log("\nDone. Next: npm run bootstrap:admin  (then npm run dev)");
 }
 
 main().catch((err) => {

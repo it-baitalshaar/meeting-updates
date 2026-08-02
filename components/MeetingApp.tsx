@@ -6,6 +6,7 @@ import { TopicDetails } from "./TopicDetails";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { VoiceToNotes } from "./VoiceToNotes";
 import type {
+  AuthUser,
   MeetingMeta,
   MeetingUpdate,
   Organization,
@@ -23,6 +24,7 @@ type ApiPayload = {
   organizations: Organization[];
   topics: Topic[];
   updates: MeetingUpdate[];
+  user?: AuthUser | null;
 };
 
 type NavMode = "org-list" | "issue";
@@ -31,6 +33,7 @@ export function MeetingApp() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [data, setData] = useState<ApiPayload | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [toast, setToast] = useState("");
   const [orgId, setOrgId] = useState<OrgId>("al-saqiya");
   const [mode, setMode] = useState<NavMode>("org-list");
@@ -45,10 +48,8 @@ export function MeetingApp() {
   const [updateForm, setUpdateForm] = useState({
     topicId: "" as TopicId,
     date: new Date().toISOString().slice(0, 10),
-    author: "Aamir",
     text: "",
     status: "" as "" | TopicStatus,
-    pin: "",
   });
 
   const [issueForm, setIssueForm] = useState({
@@ -58,13 +59,11 @@ export function MeetingApp() {
     summary: "",
     icon: "📝",
     status: "progress" as TopicStatus,
-    pin: "",
   });
 
   const [moveForm, setMoveForm] = useState({
     topicId: "" as TopicId,
     orgId: "" as OrgId,
-    pin: "",
   });
 
   const [decisionForm, setDecisionForm] = useState({
@@ -84,9 +83,14 @@ export function MeetingApp() {
     setLoading(true);
     try {
       const res = await fetch("/api/topics", { cache: "no-store" });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
       setData(json);
+      if (json.user) setUser(json.user);
       if (json.organizations?.length && !json.organizations.some((o: Organization) => o.id === orgId)) {
         setOrgId(json.organizations[0].id);
       }
@@ -149,6 +153,11 @@ export function MeetingApp() {
     }
   }
 
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  }
+
   async function submitUpdate(e: React.FormEvent) {
     e.preventDefault();
     if (!updateForm.text.trim()) {
@@ -163,10 +172,8 @@ export function MeetingApp() {
         body: JSON.stringify({
           topicId: updateForm.topicId,
           date: updateForm.date,
-          author: updateForm.author,
           text: updateForm.text,
           status: updateForm.status || undefined,
-          pin: updateForm.pin || undefined,
         }),
       });
       const json = await res.json();
@@ -200,7 +207,6 @@ export function MeetingApp() {
           summary: issueForm.summary || issueForm.short || issueForm.title,
           icon: issueForm.icon || "📝",
           status: issueForm.status,
-          pin: issueForm.pin || undefined,
         }),
       });
       const json = await res.json();
@@ -228,7 +234,6 @@ export function MeetingApp() {
         body: JSON.stringify({
           topicId: moveForm.topicId,
           orgId: moveForm.orgId,
-          pin: moveForm.pin || undefined,
         }),
       });
       const json = await res.json();
@@ -278,7 +283,7 @@ export function MeetingApp() {
     setDecisionForm({
       topicId: topic.id,
       decision: topic.decision || "",
-      decisionBy: topic.decisionBy || "",
+      decisionBy: topic.decisionBy || user?.name || "",
       status: topic.status,
     });
     setDecisionOpen(true);
@@ -427,6 +432,21 @@ export function MeetingApp() {
             Voice → Whisper transcript → save as update
           </div>
         </div>
+
+        {user && (
+          <div className="user-chip">
+            <strong>{user.name}</strong>
+            <span>{user.email}</span>
+            <div className="actions" style={{ marginTop: 8 }}>
+              {user.canAccessAdmin && (
+                <a className="btn btn-ghost" href="/admin">Admin</a>
+              )}
+              <button className="btn btn-ghost" type="button" onClick={logout}>
+                Logout
+              </button>
+            </div>
+          </div>
+        )}
       </aside>
 
       <main className="main">
@@ -482,7 +502,6 @@ export function MeetingApp() {
                 setMoveForm({
                   topicId: issueId || orgTopics[0]?.id || "",
                   orgId: orgs.find((o) => o.id !== orgId)?.id || orgId,
-                  pin: "",
                 });
                 setMoveOpen(true);
               }}
@@ -492,9 +511,11 @@ export function MeetingApp() {
             <button className="btn btn-amber" type="button" onClick={() => setVoiceOpen(true)}>
               Voice
             </button>
-            <button className="btn btn-ghost" type="button" disabled={saving} onClick={seed}>
-              Seed / migrate
-            </button>
+            {user?.isPlatformAdmin && (
+              <button className="btn btn-ghost" type="button" disabled={saving} onClick={seed}>
+                Seed / migrate
+              </button>
+            )}
             <button className="btn btn-ghost" type="button" onClick={load}>
               Refresh
             </button>
@@ -574,7 +595,6 @@ export function MeetingApp() {
                   setMoveForm({
                     topicId: activeIssue.id,
                     orgId: orgs.find((o) => o.id !== activeIssue.orgId)?.id || activeIssue.orgId,
-                    pin: "",
                   });
                   setMoveOpen(true);
                 }}
@@ -599,6 +619,20 @@ export function MeetingApp() {
                   <strong>{activeIssue.decisionBy?.trim() || "—"}</strong>
                 </div>
               </div>
+              {activeIssue.updatedBy?.trim() && (
+                <p className="edited-by">
+                  Edited by {activeIssue.updatedBy}
+                  {activeIssue.updatedAt
+                    ? ` · ${new Date(activeIssue.updatedAt).toLocaleString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`
+                    : ""}
+                </p>
+              )}
             </div>
 
             <TopicDetails
@@ -826,27 +860,23 @@ export function MeetingApp() {
                   />
                 </label>
               </div>
-              <div className="form-row">
-                <label className="field">
-                  Author
-                  <input
-                    value={updateForm.author}
-                    onChange={(e) => setUpdateForm({ ...updateForm, author: e.target.value })}
-                  />
-                </label>
-                <label className="field">
-                  Change status
-                  <select
-                    value={updateForm.status}
-                    onChange={(e) => setUpdateForm({ ...updateForm, status: e.target.value as "" | TopicStatus })}
-                  >
-                    <option value="">Keep current</option>
-                    {(Object.keys(STATUS_LABELS) as TopicStatus[]).map((s) => (
-                      <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="field full">
+                Change status
+                <select
+                  value={updateForm.status}
+                  onChange={(e) => setUpdateForm({ ...updateForm, status: e.target.value as "" | TopicStatus })}
+                >
+                  <option value="">Keep current</option>
+                  {(Object.keys(STATUS_LABELS) as TopicStatus[]).map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+              </label>
+              {user && (
+                <p className="sub" style={{ margin: 0 }}>
+                  Will be saved as <strong style={{ color: "var(--ink)" }}>{user.name}</strong>
+                </p>
+              )}
 
               <VoiceToNotes
                 disabled={saving || aiBusy}

@@ -11,6 +11,7 @@ export function getEnv() {
   const orgsCollectionId = process.env.APPWRITE_ORGS_COLLECTION_ID || "organizations";
   const topicsCollectionId = process.env.APPWRITE_TOPICS_COLLECTION_ID || "topics";
   const updatesCollectionId = process.env.APPWRITE_UPDATES_COLLECTION_ID || "updates";
+  const membershipsCollectionId = process.env.APPWRITE_MEMBERSHIPS_COLLECTION_ID || "memberships";
   const bucketId = process.env.APPWRITE_BUCKET_ID || "meeting_files";
 
   return {
@@ -21,6 +22,7 @@ export function getEnv() {
     orgsCollectionId,
     topicsCollectionId,
     updatesCollectionId,
+    membershipsCollectionId,
     bucketId,
   };
 }
@@ -76,6 +78,9 @@ function mapTopic(doc: Record<string, unknown>): Topic {
     decisionBy: String(doc.decisionBy || ""),
     sortOrder: Number(doc.sortOrder || 0),
     docId: String(doc.$id || ""),
+    updatedBy: String(doc.updatedBy || ""),
+    updatedByUserId: String(doc.updatedByUserId || ""),
+    updatedAt: String(doc.updatedAt || ""),
   };
 }
 
@@ -85,39 +90,137 @@ function mapUpdate(doc: Record<string, unknown>): MeetingUpdate {
     topicId: String(doc.topicId || ""),
     date: String(doc.date || ""),
     author: String(doc.author || "Team"),
+    authorUserId: String(doc.authorUserId || ""),
     text: String(doc.text || ""),
     createdAt: String(doc.$createdAt || ""),
   };
 }
 
-export async function listOrganizations(): Promise<Organization[]> {
+export type Attribution = {
+  name: string;
+  userId: string;
+};
+
+function attributionPatch(who?: Attribution): Record<string, string> {
+  if (!who) return {};
+  return {
+    updatedBy: who.name.slice(0, 128),
+    updatedByUserId: who.userId.slice(0, 64),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export async function listOrganizations(orgIds?: OrgId[]): Promise<Organization[]> {
   const db = getDatabases();
   const { databaseId, orgsCollectionId } = getEnv();
   try {
     const res = await db.listDocuments(databaseId, orgsCollectionId, [
       Query.orderAsc("sortOrder"),
-      Query.limit(50),
+      Query.limit(100),
     ]);
-    return res.documents.map((d) => mapOrg(d as unknown as Record<string, unknown>));
+    let orgs = res.documents.map((d) => mapOrg(d as unknown as Record<string, unknown>));
+    if (orgIds) {
+      const allowed = new Set(orgIds);
+      orgs = orgs.filter((o) => allowed.has(o.id));
+    }
+    return orgs;
   } catch {
-    return [...SEED_ORGS];
+    const seed = [...SEED_ORGS];
+    if (!orgIds) return seed;
+    const allowed = new Set(orgIds);
+    return seed.filter((o) => allowed.has(o.id));
   }
 }
 
-export async function listTopics(orgId?: OrgId): Promise<Topic[]> {
+export async function createOrganization(input: {
+  name: string;
+  short?: string;
+  icon?: string;
+  orgId?: string;
+}): Promise<Organization> {
+  const db = getDatabases();
+  const { databaseId, orgsCollectionId } = getEnv();
+  const name = input.name.trim();
+  if (!name) throw new Error("Organization name is required");
+
+  let orgId = (input.orgId || slugifyTopicId(name) || "org").slice(0, 64);
+  const existing = await db.listDocuments(databaseId, orgsCollectionId, [
+    Query.equal("orgId", orgId),
+    Query.limit(1),
+  ]);
+  if (existing.total > 0) {
+    orgId = `${orgId}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  const siblings = await db.listDocuments(databaseId, orgsCollectionId, [
+    Query.orderDesc("sortOrder"),
+    Query.limit(1),
+  ]);
+  const nextSort = siblings.documents[0]
+    ? Number((siblings.documents[0] as { sortOrder?: number }).sortOrder || 0) + 1
+    : 1;
+
+  const doc = await db.createDocument(
+    databaseId,
+    orgsCollectionId,
+    ID.unique(),
+    {
+      orgId,
+      name,
+      short: (input.short || name).trim().slice(0, 256),
+      icon: (input.icon || "📁").trim().slice(0, 16),
+      sortOrder: nextSort,
+    },
+    perms()
+  );
+  return mapOrg(doc as unknown as Record<string, unknown>);
+}
+
+export async function updateOrganization(
+  orgId: OrgId,
+  input: { name?: string; short?: string; icon?: string }
+): Promise<Organization> {
+  const db = getDatabases();
+  const { databaseId, orgsCollectionId } = getEnv();
+  const found = await db.listDocuments(databaseId, orgsCollectionId, [
+    Query.equal("orgId", orgId),
+    Query.limit(1),
+  ]);
+  const doc = found.documents[0];
+  if (!doc) throw new Error("Organization not found");
+
+  const patch: Record<string, string | number> = {};
+  if (input.name !== undefined) patch.name = input.name.trim().slice(0, 128);
+  if (input.short !== undefined) patch.short = input.short.trim().slice(0, 256);
+  if (input.icon !== undefined) patch.icon = input.icon.trim().slice(0, 16);
+  const updated = await db.updateDocument(databaseId, orgsCollectionId, doc.$id, patch);
+  return mapOrg(updated as unknown as Record<string, unknown>);
+}
+
+export async function listTopics(orgId?: OrgId | OrgId[]): Promise<Topic[]> {
   const db = getDatabases();
   const { databaseId, topicsCollectionId } = getEnv();
   const queries = [Query.orderAsc("sortOrder"), Query.limit(200)];
-  if (orgId) queries.unshift(Query.equal("orgId", orgId));
+  if (Array.isArray(orgId)) {
+    if (!orgId.length) return [];
+    queries.unshift(Query.equal("orgId", orgId));
+  } else if (orgId) {
+    queries.unshift(Query.equal("orgId", orgId));
+  }
   const res = await db.listDocuments(databaseId, topicsCollectionId, queries);
   return res.documents.map((d) => mapTopic(d as unknown as Record<string, unknown>));
 }
 
-export async function listUpdates(topicId?: TopicId): Promise<MeetingUpdate[]> {
+export async function listUpdates(topicId?: TopicId | TopicId[]): Promise<MeetingUpdate[]> {
   const db = getDatabases();
   const { databaseId, updatesCollectionId } = getEnv();
-  const queries = [Query.orderDesc("date"), Query.limit(200)];
-  if (topicId) queries.unshift(Query.equal("topicId", topicId));
+  const queries = [Query.orderDesc("date"), Query.limit(500)];
+  if (Array.isArray(topicId)) {
+    if (!topicId.length) return [];
+    queries.unshift(Query.equal("topicId", topicId));
+  } else if (topicId) {
+    queries.unshift(Query.equal("topicId", topicId));
+  }
   const res = await db.listDocuments(databaseId, updatesCollectionId, queries);
   return res.documents.map((d) => mapUpdate(d as unknown as Record<string, unknown>));
 }
@@ -136,32 +239,39 @@ export async function createUpdate(input: {
   topicId: TopicId;
   date: string;
   author: string;
+  authorUserId?: string;
   text: string;
   status?: TopicStatus;
+  attribution?: Attribution;
 }): Promise<MeetingUpdate> {
   const db = getDatabases();
   const { databaseId, updatesCollectionId } = getEnv();
+
+  const payload: Record<string, string> = {
+    topicId: input.topicId,
+    date: input.date,
+    author: input.author,
+    text: input.text,
+  };
+  if (input.authorUserId) payload.authorUserId = input.authorUserId;
 
   const doc = await db.createDocument(
     databaseId,
     updatesCollectionId,
     ID.unique(),
-    {
-      topicId: input.topicId,
-      date: input.date,
-      author: input.author,
-      text: input.text,
-    },
+    payload,
     perms()
   );
 
-  if (input.status) {
+  if (input.status || input.attribution) {
     const topicDoc = await findTopicDoc(input.topicId);
     if (topicDoc) {
-      await db.updateDocument(databaseId, getEnv().topicsCollectionId, topicDoc.$id, {
-        status: input.status,
-        statusLabel: STATUS_LABELS[input.status],
-      });
+      const patch: Record<string, string> = { ...attributionPatch(input.attribution) };
+      if (input.status) {
+        patch.status = input.status;
+        patch.statusLabel = STATUS_LABELS[input.status];
+      }
+      await db.updateDocument(databaseId, getEnv().topicsCollectionId, topicDoc.$id, patch);
     }
   }
 
@@ -175,6 +285,7 @@ export async function createTopic(input: {
   summary?: string;
   icon?: string;
   status?: TopicStatus;
+  attribution?: Attribution;
 }): Promise<Topic> {
   const db = getDatabases();
   const { databaseId, topicsCollectionId } = getEnv();
@@ -214,6 +325,7 @@ export async function createTopic(input: {
       decision: "",
       decisionBy: "",
       sortOrder: nextSort,
+      ...attributionPatch(input.attribution),
     },
     perms()
   );
@@ -223,14 +335,19 @@ export async function createTopic(input: {
 
 export async function updateTopicFields(
   topicId: TopicId,
-  input: { decision?: string; decisionBy?: string; status?: TopicStatus }
+  input: {
+    decision?: string;
+    decisionBy?: string;
+    status?: TopicStatus;
+    attribution?: Attribution;
+  }
 ): Promise<Topic> {
   const db = getDatabases();
   const { databaseId, topicsCollectionId } = getEnv();
   const topicDoc = await findTopicDoc(topicId);
   if (!topicDoc) throw new Error("Issue not found");
 
-  const patch: Record<string, string> = {};
+  const patch: Record<string, string> = { ...attributionPatch(input.attribution) };
   if (input.decision !== undefined) {
     patch.decision = input.decision.slice(0, 5000);
   }
@@ -249,7 +366,11 @@ export async function updateTopicFields(
   return mapTopic(updated as unknown as Record<string, unknown>);
 }
 
-export async function moveTopic(topicId: TopicId, orgId: OrgId): Promise<Topic> {
+export async function moveTopic(
+  topicId: TopicId,
+  orgId: OrgId,
+  attribution?: Attribution
+): Promise<Topic> {
   const db = getDatabases();
   const { databaseId, topicsCollectionId } = getEnv();
   const topicDoc = await findTopicDoc(topicId);
@@ -267,9 +388,15 @@ export async function moveTopic(topicId: TopicId, orgId: OrgId): Promise<Topic> 
   const updated = await db.updateDocument(databaseId, topicsCollectionId, topicDoc.$id, {
     orgId,
     sortOrder: nextSort,
+    ...attributionPatch(attribution),
   });
 
   return mapTopic(updated as unknown as Record<string, unknown>);
+}
+
+export async function getTopicById(topicId: TopicId): Promise<Topic | null> {
+  const doc = await findTopicDoc(topicId);
+  return doc ? mapTopic(doc as unknown as Record<string, unknown>) : null;
 }
 
 async function ensureOrgDocs() {

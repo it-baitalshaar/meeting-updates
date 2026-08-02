@@ -43,7 +43,6 @@ export function VoiceRecorder({
   const [saveMode, setSaveMode] = useState<SaveMode>("summary");
   const [orgId, setOrgId] = useState(defaultOrgId || orgs[0]?.id || "");
   const [topicId, setTopicId] = useState(defaultTopicId || "");
-  const [author, setAuthor] = useState("Aamir");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [fileId, setFileId] = useState<string | null>(null);
 
@@ -199,7 +198,6 @@ export function VoiceRecorder({
         body: JSON.stringify({
           topicId,
           date: new Date().toISOString().slice(0, 10),
-          author: author.trim() || "Team",
           text,
         }),
       });
@@ -312,10 +310,6 @@ export function VoiceRecorder({
                 </select>
               </label>
             </div>
-            <label className="field full">
-              Author
-              <input value={author} onChange={(e) => setAuthor(e.target.value)} />
-            </label>
             <label className="field full">
               AI summary (editable) — llama-3.3-70b-versatile
               <textarea

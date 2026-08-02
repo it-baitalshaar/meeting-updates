@@ -79,7 +79,13 @@ export function localCreateTopic(input: {
 
 export function localUpdateTopic(
   topicId: TopicId,
-  input: { decision?: string; decisionBy?: string; status?: TopicStatus }
+  input: {
+    decision?: string;
+    decisionBy?: string;
+    status?: TopicStatus;
+    updatedBy?: string;
+    updatedByUserId?: string;
+  }
 ): Topic {
   let updated: Topic | null = null;
   topics = topics.map((t) => {
@@ -90,6 +96,9 @@ export function localUpdateTopic(
       decisionBy: input.decisionBy !== undefined ? input.decisionBy : t.decisionBy,
       status: input.status || t.status,
       statusLabel: input.status ? STATUS_LABELS[input.status] : t.statusLabel,
+      updatedBy: input.updatedBy || t.updatedBy,
+      updatedByUserId: input.updatedByUserId || t.updatedByUserId,
+      updatedAt: input.updatedBy ? new Date().toISOString() : t.updatedAt,
     };
     return updated;
   });

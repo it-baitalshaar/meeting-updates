@@ -40,6 +40,30 @@ function Timeline({ updates }: { updates: MeetingUpdate[] }) {
   );
 }
 
+function EditedBy({ topic }: { topic: Topic }) {
+  if (!topic.updatedBy?.trim()) return null;
+  let when = "";
+  if (topic.updatedAt) {
+    try {
+      when = ` · ${new Date(topic.updatedAt).toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })}`;
+    } catch {
+      when = ` · ${topic.updatedAt}`;
+    }
+  }
+  return (
+    <p className="edited-by">
+      Edited by {topic.updatedBy}
+      {when}
+    </p>
+  );
+}
+
 export function TopicDetails({
   topicId,
   topic,
@@ -72,6 +96,7 @@ function GenericIssue({ topic, updates }: { topic: Topic; updates: MeetingUpdate
           <div className="kv"><span>Organization</span><strong>{topic.orgId}</strong></div>
           <div className="kv"><span>Status</span><strong>{topic.statusLabel}</strong></div>
         </div>
+        <EditedBy topic={topic} />
       </div>
       <Timeline updates={updates} />
     </>

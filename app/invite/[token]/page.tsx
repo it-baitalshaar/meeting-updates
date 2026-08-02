@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 
 type InvitePreview = {
   email: string;
@@ -14,7 +14,6 @@ type InvitePreview = {
 export default function AcceptInvitePage() {
   const params = useParams();
   const token = String(params.token || "");
-  const router = useRouter();
   const [invite, setInvite] = useState<InvitePreview | null>(null);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -61,11 +60,9 @@ export default function AcceptInvitePage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not accept invite");
-      router.replace("/");
-      router.refresh();
+      window.location.href = json.user?.canAccessAdmin ? "/admin" : "/";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not accept invite");
-    } finally {
       setBusy(false);
     }
   }

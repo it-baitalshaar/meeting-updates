@@ -1,10 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,11 +20,10 @@ export default function LoginPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Login failed");
-      router.replace(json.user?.canAccessAdmin ? "/admin" : "/");
-      router.refresh();
+      // Hard navigation so the session cookie is included on the next request.
+      window.location.href = json.user?.canAccessAdmin ? "/admin" : "/";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
       setBusy(false);
     }
   }

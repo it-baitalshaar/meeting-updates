@@ -137,11 +137,34 @@ export function canManageOrg(user: AuthUser, orgId: OrgId) {
 
 export async function loginWithEmailPassword(email: string, password: string) {
   if (!isAppwriteConfigured()) throw new AuthError("Appwrite is not configured", 503);
+  const normalized = email.trim().toLowerCase();
+
+  // Verify credentials (Account session from a key-less client often has no usable secret).
   const account = new Account(createAnonClient());
-  const session = await account.createEmailPasswordSession(email.trim().toLowerCase(), password);
-  await setSessionCookie(session.secret);
-  await ensurePlatformAdminPrefs(session.userId, email);
-  return resolveUserFromSession(session.secret);
+  let verifiedUserId: string;
+  try {
+    const probe = await account.createEmailPasswordSession(normalized, password);
+    verifiedUserId = probe.userId;
+    if (probe.secret) {
+      try {
+        await new Account(createSessionClient(probe.secret)).deleteSession("current");
+      } catch {
+        /* ignore */
+      }
+    }
+  } catch {
+    throw new AuthError("Invalid email or password", 401);
+  }
+
+  // Server session (Users API) always returns a secret we can store in an httpOnly cookie.
+  const users = new Users(createAdminClient());
+  const session = await users.createSession(verifiedUserId);
+  if (!session.secret) {
+    throw new AuthError("Could not create session", 500);
+  }
+  await ensurePlatformAdminPrefs(verifiedUserId, normalized);
+  const user = await resolveUserFromSession(session.secret);
+  return { user, sessionSecret: session.secret };
 }
 
 export async function logout() {
@@ -161,7 +184,7 @@ export async function acceptInvite(input: {
   token: string;
   password: string;
   name: string;
-}): Promise<AuthUser | null> {
+}): Promise<{ user: AuthUser | null; sessionSecret: string }> {
   if (!isAppwriteConfigured()) throw new AuthError("Appwrite is not configured", 503);
   const membership = await getMembershipByToken(input.token);
   if (!membership || membership.status === "disabled") {
@@ -195,8 +218,11 @@ export async function acceptInvite(input: {
   await activateMembershipsForEmail(email, userId, name);
 
   const session = await users.createSession(userId);
-  await setSessionCookie(session.secret);
-  return resolveUserFromSession(session.secret);
+  if (!session.secret) {
+    throw new AuthError("Could not create session", 500);
+  }
+  const user = await resolveUserFromSession(session.secret);
+  return { user, sessionSecret: session.secret };
 }
 
 export async function getInvitePreview(token: string) {

@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AuthError, acceptInvite, getInvitePreview } from "@/lib/auth";
+import { SESSION_COOKIE } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+function withSessionCookie(data: unknown, sessionSecret: string) {
+  const res = NextResponse.json(data);
+  res.cookies.set(SESSION_COOKIE, sessionSecret, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  return res;
+}
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token") || "";
@@ -24,8 +37,11 @@ export async function POST(req: NextRequest) {
     if (!token || !password) {
       return NextResponse.json({ error: "token and password are required" }, { status: 400 });
     }
-    const user = await acceptInvite({ token, password, name });
-    return NextResponse.json({ user });
+    const { user, sessionSecret } = await acceptInvite({ token, password, name });
+    if (!sessionSecret) {
+      return NextResponse.json({ error: "Could not create session" }, { status: 500 });
+    }
+    return withSessionCookie({ user }, sessionSecret);
   } catch (error) {
     if (error instanceof AuthError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
